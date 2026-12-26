@@ -1,0 +1,286 @@
+:root {
+    --brand-blue: #0f3d91;
+    --brand-blue-dark: #09275f;
+    --brand-blue-light: #eaf0fb;
+    --brand-red: #e1251b;
+    --brand-red-hover: #c41b12;
+    --bg-light: #f4f7fb;
+    --text-dark: #1e293b;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+  }
+  
+  body {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text-dark);
+    background-color: #ffffff;
+    overflow-x: hidden;
+  }
+  
+  .text-brand-blue { color: var(--brand-blue) !important; }
+  .text-brand-red { color: var(--brand-red) !important; }
+  .bg-brand-blue { background-color: var(--brand-blue) !important; }
+  .bg-light-blue { background-color: var(--bg-light) !important; }
+  
+  /* --- Верхняя инфо-полоса --- */
+  .top-bar {
+    background-color: var(--brand-blue-dark);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.875rem;
+  }
+  
+  /* --- Навбар --- */
+  .navbar-custom {
+    background: #ffffff;
+    box-shadow: 0 2px 16px rgba(15, 61, 145, 0.08);
+  }
+  
+  .navbar-custom .nav-link {
+    color: var(--text-dark);
+    font-weight: 500;
+    padding: 0.5rem 0.9rem;
+    transition: color 0.2s;
+  }
+  
+  .navbar-custom .nav-link:hover {
+    color: var(--brand-blue);
+  }
+  
+  /* --- Кнопки --- */
+  .btn-brand-red {
+    background-color: var(--brand-red);
+    border-color: var(--brand-red);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.65rem 1.35rem;
+    transition: all 0.2s ease;
+  }
+  
+  .btn-brand-red:hover,
+  .btn-brand-red:focus {
+    background-color: var(--brand-red-hover);
+    border-color: var(--brand-red-hover);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+  
+  .btn-brand-blue {
+    background-color: var(--brand-blue);
+    border-color: var(--brand-blue);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.65rem 1.35rem;
+  }
+  
+  .btn-brand-blue:hover {
+    background-color: var(--brand-blue-dark);
+    border-color: var(--brand-blue-dark);
+    color: #ffffff;
+  }
+  
+  .btn-outline-brand {
+    border: 1.5px solid var(--brand-blue);
+    color: var(--brand-blue);
+    font-weight: 600;
+    border-radius: 8px;
+  }
+  
+  .btn-outline-brand:hover {
+    background-color: var(--brand-blue);
+    color: #ffffff;
+  }
+  
+  /* --- Hero --- */
+  .hero-section {
+    background: linear-gradient(135deg, var(--brand-blue) 0%, var(--brand-blue-dark) 100%);
+    color: #ffffff;
+    padding: 4.5rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .hero-section::after {
+    content: "";
+    position: absolute;
+    right: -120px;
+    bottom: -120px;
+    width: 420px;
+    height: 420px;
+    background: radial-gradient(circle, rgba(225, 37, 27, 0.35) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 0.35rem 0.9rem;
+    border-radius: 50rem;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+  }
+  
+  /* --- Карточки преимуществ --- */
+  .advantage-card {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 1.5rem;
+    height: 100%;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  
+  .advantage-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(15, 61, 145, 0.09);
+  }
+  
+  .advantage-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--brand-blue-light);
+    color: var(--brand-blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+  }
+  
+  /* --- Витрина и фильтры --- */
+  .category-filter-btn {
+    border: 1px solid var(--border-color);
+    background: #fff;
+    color: var(--text-dark);
+    font-weight: 500;
+    padding: 0.45rem 1rem;
+    border-radius: 50rem;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  
+  .category-filter-btn:hover {
+    border-color: var(--brand-blue);
+    color: var(--brand-blue);
+  }
+  
+  .category-filter-btn.active {
+    background: var(--brand-blue);
+    border-color: var(--brand-blue);
+    color: #fff;
+  }
+  
+  .product-card {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  
+  .product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.08);
+  }
+  
+  .product-img-wrap {
+    position: relative;
+    height: 190px;
+    background: #f1f5f9;
+    overflow: hidden;
+  }
+  
+  .product-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+  }
+  
+  .product-card:hover .product-img {
+    transform: scale(1.05);
+  }
+  
+  .product-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(15, 61, 145, 0.9);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: 50rem;
+  }
+  
+  .product-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+  
+  .product-specs {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+  
+  .product-fit {
+    font-size: 0.85rem;
+    color: var(--text-dark);
+    background: var(--bg-light);
+    padding: 0.5rem 0.7rem;
+    border-radius: 8px;
+  }
+  
+  .stock-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #15803d;
+  }
+  
+  /* --- Блок брендов --- */
+  .brands-strip {
+    background: var(--bg-light);
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+  }
+  
+  .brand-pill {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    padding: 0.5rem 1.1rem;
+    border-radius: 10px;
+    font-weight: 700;
+    color: var(--brand-blue-dark);
+    letter-spacing: 0.03em;
+  }
+  
+  /* --- Контакты и карта --- */
+  .contact-box {
+    background: var(--brand-blue);
+    color: #fff;
+    border-radius: 18px;
+    padding: 2rem;
+  }
+  
+  .contact-box a {
+    color: #fff;
+    text-decoration: none;
+  }
+  
+  .map-frame {
+    border: 0;
+    width: 100%;
+    height: 360px;
+    border-radius: 18px;
+  }
+  
+  /* --- Подвал --- */
+  footer {
+    background: #0b1c3d;
+    color: rgba(255, 255, 255, 0.72);
+  }
