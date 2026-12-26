@@ -19,7 +19,6 @@ document.addEventListener("DOMContentLoaded", () => {
       bootstrapModal = new bootstrap.Modal(modalElement);
     }
   
-    // Аккуратная заглушка, если локальной картинки ещё нет
     function getFallbackImage(brand, categoryName) {
       const svg = `
         <svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
@@ -44,7 +43,6 @@ document.addEventListener("DOMContentLoaded", () => {
         };
   
         img.addEventListener("error", applyFallback);
-        // Если картинка уже не загрузилась до навешивания обработчика
         if (img.complete && img.naturalWidth === 0) {
           applyFallback();
         }
