@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
       bootstrapModal = new bootstrap.Modal(modalElement);
     }
   
+    // Заглушка, если локального фото ещё нет
     function getFallbackImage(brand, categoryName) {
       const svg = `
         <svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
@@ -91,63 +92,32 @@ document.addEventListener("DOMContentLoaded", () => {
     function openProductModal(product) {
       if (!modalBody || !bootstrapModal) return;
   
-      let activeVariantIndex = 0;
-  
-      function renderModalContent() {
-        const variant = product.variants[activeVariantIndex];
-        const isFilter = product.category === "filter";
-  
-        modalBody.innerHTML = `
-          <div class="row g-4">
-            <div class="col-md-5">
-              <div class="product-modal-img-wrap rounded-4 overflow-hidden bg-light">
-                <img src="${product.image}" alt="${product.brand}" class="w-100 h-100"
-                     data-fallback-brand="${product.brand}" data-fallback-category="${product.categoryName}">
-              </div>
-            </div>
-            <div class="col-md-7">
-              <span class="badge bg-primary-subtle text-primary mb-2">${product.categoryName}</span>
-              <h3 class="fw-bold mb-2">${product.brand}</h3>
-              <p class="text-muted mb-3">${product.shortDesc}</p>
-              <div class="product-fit mb-3">
-                <strong>${variant.name}:</strong> ${variant.specs}
-              </div>
-              <p class="small text-muted mb-3">${variant.desc}</p>
-              <a href="tel:+79914114039" class="btn btn-brand-red w-100 mb-2">
-                <i class="bi bi-telephone me-1"></i> Уточнить наличие: +7 (991) 411-40-39
-              </a>
+      modalBody.innerHTML = `
+        <div class="row g-4">
+          <div class="col-md-5">
+            <div class="product-modal-img-wrap rounded-4 overflow-hidden bg-light">
+              <img src="${product.image}" alt="${product.brand}" class="w-100 h-100"
+                   data-fallback-brand="${product.brand}" data-fallback-category="${product.categoryName}">
             </div>
           </div>
+          <div class="col-md-7">
+            <span class="badge bg-primary-subtle text-primary mb-2">${product.categoryName}</span>
+            <h3 class="fw-bold mb-2">${product.brand}</h3>
+            <p class="text-muted mb-3">${product.shortDesc}</p>
   
-          <hr class="my-4">
+            <div class="brand-info-box p-3 rounded-3 bg-light mb-3">
+              <p class="mb-2"><strong>Характеристики и варианты:</strong><br>${product.specs}</p>
+              <p class="mb-0"><strong>Примечание:</strong><br>${product.desc}</p>
+            </div>
   
-          <div class="small fw-semibold text-muted mb-2">
-            ${isFilter ? "Выберите тип фильтра:" : "Выберите вариант:"}
+            <a href="tel:+79914114039" class="btn btn-brand-red w-100">
+              <i class="bi bi-telephone me-1"></i> Уточнить наличие: +7 (991) 411-40-39
+            </a>
           </div>
-          <div class="brand-switcher">
-            ${product.variants
-              .map(
-                (v, idx) => `
-                <button type="button" class="brand-switch-btn ${idx === activeVariantIndex ? "active" : ""}" data-index="${idx}">
-                  <span class="brand-switch-name">${v.name}</span>
-                  <span class="brand-switch-country">${v.subtitle || v.specs}</span>
-                </button>`
-              )
-              .join("")}
-          </div>
-        `;
+        </div>
+      `;
   
-        attachImageFallbacks(modalBody);
-  
-        modalBody.querySelectorAll(".brand-switch-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            activeVariantIndex = Number(btn.dataset.index);
-            renderModalContent();
-          });
-        });
-      }
-  
-      renderModalContent();
+      attachImageFallbacks(modalBody);
       bootstrapModal.show();
     }
   
