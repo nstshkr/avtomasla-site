@@ -13,6 +13,9 @@
 </head>
 <body>
 
+  <!-- Холст для снежинок -->
+  <canvas id="snow-canvas"></canvas>
+
   <!-- Верхняя полоса -->
   <div class="top-bar py-2 d-none d-md-block">
     <div class="container d-flex justify-content-between align-items-center">
@@ -32,8 +35,9 @@
   <!-- Навигация -->
   <nav class="navbar navbar-expand-lg navbar-custom sticky-top py-2">
     <div class="container">
-      <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#" id="logo-trigger" title="Нажмите на логотип, чтобы включить или выключить снег">
         <img src="images/logo.jpg" alt="Центр Автомасел" class="site-logo">
+        <span class="brand-title">ЦЕНТР АВТОМАСЕЛ</span>
       </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
         <span class="navbar-toggler-icon"></span>
@@ -216,10 +220,10 @@
           </div>
         </div>
         <div class="col-lg-7" data-aos="fade-left">
-          <!-- Исправленная карта: используется yandex.ru/map-widget/v1, а не JS-файл в iframe -->
+          <!-- Карта через yandex.ru/map-widget -->
           <iframe
             class="map-frame shadow-sm"
-            src="https://api-maps.yandex.ru/services/constructor/1.0/?um=constructor%3A554562b43eed7a56bb6cee8f38ce8e75805098c1b05d5bdf6f1e35ef89acf6db&amp;width=725&amp;height=554&amp;lang=ru_RU&amp;scroll=true"
+            src="https://yandex.ru/map-widget/v1/?um=constructor%3A554562b43eed7a56bb6cee8f38ce8e75805098c1b05d5bdf6f1e35ef89acf6db&amp;source=constructor"
             loading="lazy"
             allowfullscreen
             title="Карта расположения магазина">
@@ -237,7 +241,7 @@
     </div>
   </footer>
 
-  <!-- Модальное окно карточки товара (маркетплейс-стиль) -->
+  <!-- Модальное окно карточки товара -->
   <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content border-0 rounded-4 overflow-hidden">
@@ -256,5 +260,6 @@
   <!-- Данные и логика -->
   <script src="js/products.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/confetti.js"></script>
 </body>
 </html>
