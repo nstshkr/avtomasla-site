@@ -91,3 +91,12 @@ const PRODUCTS = [
       image: "https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&fit=crop&w=600&q=80"
     }
   ];
+  // Список брендов для бегущей строки
+const BRANDS = [
+  "SRS", "VST", "TITAN", "ZUBR", "EUROSTAR", "Varta", "HAGEN",
+  "Mann-Filter", "Bosch", "Filtron", "Mahle", "Febi", "Goodwill",
+  "Mobil", "Castrol", "Shell", "Liqui Moly", "Total", "Elf",
+  "Rosneft Magnum", "Lukoil Genesis", "G-Energy", "Татнефть",
+  "Akkom", "Mutlu", "Topla", "Bars", "Зверь", "Tubor", "Tyumen Battery",
+  "Lavr", "Hi-Gear", "Sonax", "Grass", "Fenom", "Felix", "Hugo", "Turtle Wax", "Runway"
+];

@@ -5,7 +5,13 @@ document.addEventListener("DOMContentLoaded", () => {
         duration: 700,
         once: true,
         offset: 60
-      });
+      })
+        // Бесконечная лента брендов
+        const brandsTrack = document.getElementById("brandsTrack");
+        if (brandsTrack && typeof BRANDS !== "undefined") {
+        const pills = BRANDS.map((b) => `<span class="brand-pill">${b}</span>`).join("");
+        brandsTrack.innerHTML = `<div class="marquee-group">${pills}</div><div class="marquee-group">${pills}</div>`;
+    };
     }
   
     const grid = document.getElementById("productsGrid");

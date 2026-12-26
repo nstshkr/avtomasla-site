@@ -195,19 +195,14 @@
   </section>
 
   <!-- Полоса брендов -->
-  <section class="brands-strip py-4">
-    <div class="container">
-      <div class="d-flex flex-wrap justify-content-center gap-3">
-        <span class="brand-pill">SRS</span>
-        <span class="brand-pill">VST</span>
-        <span class="brand-pill">TITAN</span>
-        <span class="brand-pill">ZUBR</span>
-        <span class="brand-pill">EUROSTAR</span>
-        <span class="brand-pill">Varta</span>
-        <span class="brand-pill">HAGEN</span>
+  <!-- Полоса брендов (бесконечная бегущая строка) -->
+    <section class="brands-strip py-4">
+    <div class="container-fluid px-0">
+      <div class="marquee">
+        <div class="marquee-track" id="brandsTrack"></div>
       </div>
     </div>
-  </section>
+    </section>
 
   <!-- Контакты и карта -->
   <section id="contacts" class="py-5">
@@ -217,12 +212,12 @@
           <div class="contact-box h-100 d-flex flex-column justify-content-between">
             <div>
               <h2 class="fw-bold mb-3">Контакты магазина</h2>
-              <p class="mb-3"><i class="bi bi-geo-alt-fill me-2"></i><strong>Адрес:</strong><br>г. [ВАШ ГОРОД], ул. [АДРЕС], д. [НОМЕР]</p>
-              <p class="mb-3"><i class="bi bi-telephone-fill me-2"></i><strong>Телефон:</strong><br><a href="tel:+79000000000" class="fw-bold fs-5">+7 (900) 000-00-00</a></p>
-              <p class="mb-4"><i class="bi bi-clock-fill me-2"></i><strong>Часы работы:</strong><br>Пн–Сб: 09:00–19:00<br>Вс: 10:00–17:00</p>
+              <p class="mb-3"><i class="bi bi-geo-alt-fill me-2"></i><strong>Адрес:</strong><br>г. Рязань, ул. Есенина, д. 1</p>
+              <p class="mb-3"><i class="bi bi-telephone-fill me-2"></i><strong>Телефон:</strong><br><a href="tel:+79914114039" class="fw-bold fs-5">+7 (991) 411-40-39</a></p>
+              <p class="mb-4"><i class="bi bi-clock-fill me-2"></i><strong>Часы работы:</strong><br>Пн–Пт: 09:00–19:00<br>Сб: 9:00–17:00<br>Вс: выходной</p>
             </div>
             <div class="d-grid gap-2">
-              <a href="tel:+79000000000" class="btn btn-brand-red btn-lg">
+              <a href="tel:+79914114039" class="btn btn-brand-red btn-lg">
                 <i class="bi bi-telephone me-1"></i> Позвонить в магазин
               </a>
             </div>
@@ -232,7 +227,7 @@
           <!-- Если позже вставите карту Яндекс/Google, замените src у iframe -->
           <iframe
             class="map-frame shadow-sm"
-            src="https://yandex.ru/map-widget/v1/?um=constructor%3A0000000000000000000000000000000000000000000000000000000000000000&amp;source=constructor"
+            src="https://api-maps.yandex.ru/services/constructor/1.0/js/?um=constructor%3A554562b43eed7a56bb6cee8f38ce8e75805098c1b05d5bdf6f1e35ef89acf6db&amp;width=725&amp;height=554&amp;lang=ru_RU&amp;scroll=true"
             loading="lazy"
             title="Карта расположения магазина">
           </iframe>

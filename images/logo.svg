@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 70" width="260" height="70">
-  <rect x="0" y="10" width="50" height="50" rx="10" fill="#0f3d91"/>
-  <path d="M15 35h20M15 43h14M15 27h18" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="38" cy="48" r="4" fill="#e1251b"/>
-  <text x="62" y="32" font-family="Arial, sans-serif" font-weight="800" font-size="17" fill="#0f3d91">ЦЕНТР АВТОМАСЕЛ</text>
-  <text x="62" y="52" font-family="Arial, sans-serif" font-weight="700" font-size="15" fill="#e1251b">ФИЛИАЛ</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" width="260" height="60">
+  <rect x="6" y="7" width="50" height="50" rx="12" fill="#0f3d91"/>
+  <line x1="18" y1="21" x2="44" y2="21" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <line x1="18" y1="32" x2="44" y2="32" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <line x1="18" y1="43" x2="35" y2="43" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="44" cy="43" r="4.5" fill="#e1251b"/>
+  <text x="68" y="38" font-family="Arial, sans-serif" font-weight="800" font-size="17" fill="#0f3d91">ЦЕНТР АВТОМАСЕЛ</text>
 </svg>
