@@ -7,51 +7,54 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   
-    // Бесконечная лента брендов
-    const brandsTrack = document.getElementById("brandsTrack");
-    if (brandsTrack && typeof BRANDS !== "undefined") {
-      const pills = BRANDS.map((b) => `<span class="brand-pill">${b}</span>`).join("");
-      brandsTrack.innerHTML = `<div class="marquee-group">${pills}</div><div class="marquee-group">${pills}</div>`;
-    }
-  
     const grid = document.getElementById("productsGrid");
     const filterButtons = document.querySelectorAll(".category-filter-btn");
-    const searchInput = document.getElementById("catalogSearch");
-    const emptyState = document.getElementById("emptyState");
     const modalElement = document.getElementById("productModal");
     const modalBody = document.getElementById("productModalBody");
   
-    let currentCategory = "all";
-    let currentSearch = "";
+    let currentCategory = "oil";
     let bootstrapModal = null;
+  
     if (modalElement && typeof bootstrap !== "undefined") {
       bootstrapModal = new bootstrap.Modal(modalElement);
+    }
+  
+    // Аккуратная заглушка, если локальной картинки ещё нет
+    function getFallbackImage(brand, categoryName) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+          <rect width="600" height="400" fill="#eaf0fb"/>
+          <rect x="40" y="40" width="520" height="320" rx="24" fill="#ffffff" stroke="#d9e2ec" stroke-width="2"/>
+          <circle cx="300" cy="145" r="48" fill="#0f3d91"/>
+          <path d="M278 140h44M278 155h30" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="330" cy="164" r="7" fill="#e1251b"/>
+          <text x="300" y="235" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="800" fill="#0f3d91">${brand}</text>
+          <text x="300" y="270" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#64748b">${categoryName}</text>
+        </svg>
+      `;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+  
+    function attachImageFallbacks(container) {
+      container.querySelectorAll("img[data-fallback-brand]").forEach((img) => {
+        const applyFallback = () => {
+          if (img.dataset.fallbackApplied === "1") return;
+          img.dataset.fallbackApplied = "1";
+          img.src = getFallbackImage(img.dataset.fallbackBrand, img.dataset.fallbackCategory);
+        };
+  
+        img.addEventListener("error", applyFallback);
+        // Если картинка уже не загрузилась до навешивания обработчика
+        if (img.complete && img.naturalWidth === 0) {
+          applyFallback();
+        }
+      });
     }
   
     function renderProducts() {
       if (!grid) return;
   
-      const filtered = PRODUCTS.filter((item) => {
-        const matchCategory =
-          currentCategory === "all" || item.category === currentCategory;
-        const query = currentSearch.trim().toLowerCase();
-        const matchSearch =
-          !query ||
-          item.title.toLowerCase().includes(query) ||
-          item.brand.toLowerCase().includes(query) ||
-          item.fit.toLowerCase().includes(query) ||
-          item.specs.toLowerCase().includes(query);
-  
-        return matchCategory && matchSearch;
-      });
-  
-      if (filtered.length === 0) {
-        grid.innerHTML = "";
-        if (emptyState) emptyState.classList.remove("d-none");
-        return;
-      }
-  
-      if (emptyState) emptyState.classList.add("d-none");
+      const filtered = PRODUCTS.filter((item) => item.category === currentCategory);
   
       grid.innerHTML = filtered
         .map(
@@ -59,16 +62,15 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="col-sm-6 col-lg-4" data-aos="fade-up">
           <div class="product-card h-100 d-flex flex-column" data-product-id="${item.id}">
             <div class="product-img-wrap">
-              <img src="${item.image}" alt="${item.title}" class="product-img" loading="lazy">
+              <img src="${item.image}" alt="${item.brand}" class="product-img" loading="lazy"
+                   data-fallback-brand="${item.brand}" data-fallback-category="${item.categoryName}">
               <span class="product-badge">${item.categoryName}</span>
             </div>
             <div class="p-3 d-flex flex-column flex-grow-1">
-              <div class="text-uppercase small fw-bold text-brand-red mb-1">${item.brand}</div>
-              <h5 class="product-title mb-2">${item.title}</h5>
-              <p class="product-specs mb-2">${item.specs}</p>
-              <p class="product-fit mb-3"><strong>Кому подходит:</strong> ${item.fit}</p>
+              <h5 class="product-title mb-2">${item.brand}</h5>
+              <p class="product-specs mb-3">${item.shortDesc}</p>
               <div class="mt-auto d-flex align-items-center justify-content-between pt-2 border-top">
-                <span class="stock-label"><i class="bi bi-check-circle-fill me-1"></i>${item.inStock}</span>
+                <span class="stock-label"><i class="bi bi-check-circle-fill me-1"></i>Уточняйте наличие</span>
                 <span class="btn btn-sm btn-outline-brand">Подробнее</span>
               </div>
             </div>
@@ -77,7 +79,8 @@ document.addEventListener("DOMContentLoaded", () => {
         )
         .join("");
   
-      // Клик по карточке товара -> модальное окно
+      attachImageFallbacks(grid);
+  
       grid.querySelectorAll(".product-card").forEach((card) => {
         card.addEventListener("click", () => {
           const id = Number(card.dataset.productId);
@@ -87,47 +90,31 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   
-    function getBrandInfo(brandKey) {
-      if (BRAND_DETAILS[brandKey]) return BRAND_DETAILS[brandKey];
-      // Поиск по частичному совпадению (например, "MANN / Аналоги")
-      const foundKey = Object.keys(BRAND_DETAILS).find((k) =>
-        brandKey.toLowerCase().includes(k.toLowerCase())
-      );
-      if (foundKey) return BRAND_DETAILS[foundKey];
-      return {
-        country: "Россия / Европа",
-        desc: "Качественный продукт для планового обслуживания автомобиля.",
-        approvals: "API, ACEA, OEM-стандарты",
-        cars: "Подбор по марке, модели и двигателю",
-        volumes: "Уточняйте наличие по телефону"
-      };
-    }
-  
     function openProductModal(product) {
       if (!modalBody || !bootstrapModal) return;
   
-      const brandsList = product.brands && product.brands.length ? product.brands : [product.brand];
-      let activeBrand = brandsList[0];
+      let activeVariantIndex = 0;
   
       function renderModalContent() {
-        const info = getBrandInfo(activeBrand);
+        const variant = product.variants[activeVariantIndex];
+        const isFilter = product.category === "filter";
   
         modalBody.innerHTML = `
           <div class="row g-4">
             <div class="col-md-5">
               <div class="product-modal-img-wrap rounded-4 overflow-hidden bg-light">
-                <img src="${product.image}" alt="${product.title}" class="w-100 h-100 object-fit-cover">
+                <img src="${product.image}" alt="${product.brand}" class="w-100 h-100"
+                     data-fallback-brand="${product.brand}" data-fallback-category="${product.categoryName}">
               </div>
             </div>
             <div class="col-md-7">
               <span class="badge bg-primary-subtle text-primary mb-2">${product.categoryName}</span>
-              <h3 class="fw-bold mb-1">${product.title}</h3>
-              <div class="text-uppercase small fw-bold text-brand-red mb-2">${activeBrand} • ${info.country}</div>
-              <p class="text-muted mb-3">${product.specs}</p>
-              <p class="product-fit mb-3"><strong>Кому подходит:</strong> ${product.fit}</p>
-              <div class="d-flex align-items-center gap-3 mb-3">
-                <span class="stock-label"><i class="bi bi-check-circle-fill me-1"></i>${product.inStock}</span>
+              <h3 class="fw-bold mb-2">${product.brand}</h3>
+              <p class="text-muted mb-3">${product.shortDesc}</p>
+              <div class="product-fit mb-3">
+                <strong>${variant.name}:</strong> ${variant.specs}
               </div>
+              <p class="small text-muted mb-3">${variant.desc}</p>
               <a href="tel:+79914114039" class="btn btn-brand-red w-100 mb-2">
                 <i class="bi bi-telephone me-1"></i> Уточнить наличие: +7 (991) 411-40-39
               </a>
@@ -136,39 +123,27 @@ document.addEventListener("DOMContentLoaded", () => {
   
           <hr class="my-4">
   
-          <!-- Описание выбранного бренда -->
-          <div class="brand-info-box p-3 rounded-3 bg-light mb-4">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <h5 class="fw-bold mb-0">О бренде ${activeBrand}</h5>
-              <span class="badge bg-white text-dark border">${info.country}</span>
-            </div>
-            <p class="mb-2"><strong>Описание:</strong> ${info.desc}</p>
-            <p class="mb-2"><strong>Допуски / спецификации:</strong> ${info.approvals}</p>
-            <p class="mb-2"><strong>Для каких авто:</strong> ${info.cars}</p>
-            <p class="mb-0"><strong>Фасовка / варианты:</strong> ${info.volumes}</p>
+          <div class="small fw-semibold text-muted mb-2">
+            ${isFilter ? "Выберите тип фильтра:" : "Выберите вариант:"}
           </div>
-  
-          <!-- Переключатель брендов внизу (как на маркетплейсе) -->
-          <div class="small fw-semibold text-muted mb-2">Бренды в наличии в этой категории (нажмите для описания):</div>
           <div class="brand-switcher">
-            ${brandsList
-              .map((b) => {
-                const bInfo = getBrandInfo(b);
-                const isActive = b === activeBrand;
-                return `
-                  <button type="button" class="brand-switch-btn ${isActive ? "active" : ""}" data-brand="${b}">
-                    <span class="brand-switch-name">${b}</span>
-                    <span class="brand-switch-country">${bInfo.country}</span>
-                  </button>
-                `;
-              })
+            ${product.variants
+              .map(
+                (v, idx) => `
+                <button type="button" class="brand-switch-btn ${idx === activeVariantIndex ? "active" : ""}" data-index="${idx}">
+                  <span class="brand-switch-name">${v.name}</span>
+                  <span class="brand-switch-country">${v.subtitle || v.specs}</span>
+                </button>`
+              )
               .join("")}
           </div>
         `;
   
+        attachImageFallbacks(modalBody);
+  
         modalBody.querySelectorAll(".brand-switch-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
-            activeBrand = btn.dataset.brand;
+            activeVariantIndex = Number(btn.dataset.index);
             renderModalContent();
           });
         });
@@ -179,6 +154,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   
     filterButtons.forEach((btn) => {
+      if (btn.dataset.category === currentCategory) {
+        btn.classList.add("active");
+      } else {
+        btn.classList.remove("active");
+      }
+  
       btn.addEventListener("click", () => {
         filterButtons.forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
@@ -186,31 +167,6 @@ document.addEventListener("DOMContentLoaded", () => {
         renderProducts();
       });
     });
-  
-    if (searchInput) {
-      searchInput.addEventListener("input", (e) => {
-        currentSearch = e.target.value;
-        renderProducts();
-      });
-    }
-  
-    const carForm = document.getElementById("carQuickForm");
-    if (carForm) {
-      carForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const val = document.getElementById("carBrandInput").value.trim();
-        if (val) {
-          currentCategory = "all";
-          filterButtons.forEach((b) => {
-            b.classList.toggle("active", b.dataset.category === "all");
-          });
-          currentSearch = val;
-          if (searchInput) searchInput.value = val;
-          renderProducts();
-          document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
-        }
-      });
-    }
   
     renderProducts();
   });

@@ -45,6 +45,33 @@
   .navbar-custom .nav-link:hover {
     color: var(--brand-blue);
   }
+  
+  /* --- Логотип и название --- */
+  .site-logo {
+    height: 52px;
+    width: 52px;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+    flex-shrink: 0;
+  }
+  
+  .brand-title {
+    font-family: Arial, "Inter", sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: #0f3d91 !important;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.1;
+    user-select: none;
+    text-decoration: none;
+  }
+  
+  .navbar-brand:hover .brand-title {
+    color: #09275f !important;
+  }
+  
   /* --- Кнопки --- */
   .btn-brand-red {
     background-color: var(--brand-red);
@@ -190,19 +217,20 @@
   .product-img-wrap {
     position: relative;
     height: 190px;
-    background: #f1f5f9;
+    background: #f8fafc;
     overflow: hidden;
   }
   
   .product-img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    padding: 12px;
     transition: transform 0.35s ease;
   }
   
   .product-card:hover .product-img {
-    transform: scale(1.05);
+    transform: scale(1.04);
   }
   
   .product-badge {
@@ -242,58 +270,6 @@
     color: #15803d;
   }
   
-  /* --- Блок брендов + бегущая строка --- */
-  .brands-strip {
-    background: var(--bg-light);
-    border-top: 1px solid var(--border-color);
-    border-bottom: 1px solid var(--border-color);
-  }
-  
-  .marquee {
-    width: 100%;
-    overflow: hidden;
-    position: relative;
-    padding: 6px 0;
-    mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
-  }
-  
-  .marquee-track {
-    display: flex;
-    width: max-content;
-    animation: brand-scroll 38s linear infinite;
-  }
-  
-  .marquee:hover .marquee-track {
-    animation-play-state: paused;
-  }
-  
-  .marquee-group {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding-right: 14px;
-    flex-shrink: 0;
-  }
-  
-  @keyframes brand-scroll {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-  }
-  
-  .brand-pill {
-    background: #ffffff;
-    border: 1px solid var(--border-color);
-    padding: 0.65rem 1.35rem;
-    border-radius: 12px;
-    font-weight: 700;
-    font-size: 1rem;
-    color: var(--brand-blue-dark);
-    letter-spacing: 0.03em;
-    white-space: nowrap;
-    box-shadow: 0 2px 8px rgba(15, 61, 145, 0.06);
-  }
-  
   /* --- Контакты и карта --- */
   .contact-box {
     background: var(--brand-blue);
@@ -314,17 +290,18 @@
     border-radius: 18px;
   }
   
-  /* --- Модальное окно товара --- */
+  /* --- Модальное окно --- */
   .product-modal-img-wrap {
     height: 280px;
+    background: #f8fafc;
   }
   
-  .brand-info-box {
-    border: 1px solid var(--border-color);
-    font-size: 0.92rem;
+  .product-modal-img-wrap img {
+    object-fit: contain;
+    padding: 16px;
   }
   
-  /* Переключатель брендов внизу модалки (как на маркетплейсе) */
+  /* Переключатель вариантов внизу модалки */
   .brand-switcher {
     display: flex;
     gap: 10px;
@@ -344,7 +321,8 @@
     background: #fff;
     color: var(--text-dark);
     transition: all 0.2s ease;
-    min-width: 110px;
+    min-width: 130px;
+    text-align: left;
   }
   
   .brand-switch-btn:hover {
@@ -359,7 +337,7 @@
   
   .brand-switch-name {
     font-weight: 700;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     color: var(--brand-blue-dark);
   }
   
@@ -373,32 +351,7 @@
     background: #0b1c3d;
     color: rgba(255, 255, 255, 0.72);
   }
-/* --- Логотип и название в шапке --- */
-.site-logo {
-    height: 52px;
-    width: 52px;
-    object-fit: cover;
-    border-radius: 50%;
-    display: block;
-    flex-shrink: 0;
-  }
   
-  .brand-title {
-    font-family: Arial, "Inter", sans-serif;
-    font-weight: 800;
-    font-size: 1.2rem;
-    color: #0f3d91 !important; /* фирменный синий, как в старом логотипе */
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    line-height: 1.1;
-    user-select: none;
-    text-decoration: none;
-  }
-  
-  .navbar-brand:hover .brand-title {
-    color: #09275f !important;
-  }
-
   /* --- Холст для снежинок поверх всего сайта --- */
   #snow-canvas {
     position: fixed !important;
