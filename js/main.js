@@ -3,14 +3,9 @@ document.addEventListener("DOMContentLoaded", () => {
       AOS.init({ duration: 700, once: true, offset: 60 });
     }
   
-    const grid = document.getElementById("productsGrid");
-    const filterButtons = document.querySelectorAll(".category-filter-btn");
     const modalElement = document.getElementById("productModal");
     const modalBody = document.getElementById("productModalBody");
-  
-    let currentCategory = "oil";
     let bootstrapModal = null;
-  
     if (modalElement && typeof bootstrap !== "undefined") {
       bootstrapModal = new bootstrap.Modal(modalElement);
     }
@@ -39,46 +34,6 @@ document.addEventListener("DOMContentLoaded", () => {
         };
         img.addEventListener("error", applyFallback);
         if (img.complete && img.naturalWidth === 0) applyFallback();
-      });
-    }
-  
-    function renderProducts() {
-      if (!grid) return;
-  
-      const source = typeof ALL_PRODUCTS !== "undefined" ? ALL_PRODUCTS : (typeof PRODUCTS !== "undefined" ? PRODUCTS : []);
-      const filtered = source.filter((item) => item.category === currentCategory);
-  
-      grid.innerHTML = filtered
-        .map(
-          (item) => `
-        <div class="col-12 col-sm-6 col-lg-4" data-aos="fade-up">
-          <div class="product-card h-100 d-flex flex-column" data-product-id="${item.id}">
-            <div class="product-img-wrap">
-              <img src="${item.image}" alt="${item.brand}" class="product-img" loading="lazy"
-                   data-fallback-brand="${item.brand}" data-fallback-category="${item.categoryName}">
-              <span class="product-badge">${item.categoryName}</span>
-            </div>
-            <div class="p-3 d-flex flex-column flex-grow-1">
-              <h5 class="product-title mb-2">${item.brand}</h5>
-              <p class="product-specs mb-3">${item.shortDesc}</p>
-              <div class="mt-auto d-flex align-items-center justify-content-between pt-2 border-top">
-                <span class="stock-label"><i class="bi bi-check-circle-fill me-1"></i>Уточняйте наличие</span>
-                <span class="btn btn-sm btn-outline-brand">Подробнее</span>
-              </div>
-            </div>
-          </div>
-        </div>`
-        )
-        .join("");
-  
-      attachImageFallbacks(grid);
-  
-      grid.querySelectorAll(".product-card").forEach((card) => {
-        card.addEventListener("click", () => {
-          const id = Number(card.dataset.productId);
-          const product = source.find((p) => p.id === id);
-          if (product) openProductModal(product);
-        });
       });
     }
   
@@ -127,15 +82,12 @@ document.addEventListener("DOMContentLoaded", () => {
             <hr class="my-4">
             <div class="small fw-semibold text-muted mb-2">Выберите линейку:</div>
             <div class="brand-switcher">
-              ${product.variants
-                .map(
-                  (v, idx) => `
-                  <button type="button" class="brand-switch-btn ${idx === activeVariantIndex ? "active" : ""}" data-index="${idx}">
-                    <span class="brand-switch-name">${v.name}</span>
-                    <span class="brand-switch-country">${v.type}</span>
-                  </button>`
-                )
-                .join("")}
+              ${product.variants.map((v, idx) => `
+                <button type="button" class="brand-switch-btn ${idx === activeVariantIndex ? "active" : ""}" data-index="${idx}">
+                  <span class="brand-switch-name">${v.name}</span>
+                  <span class="brand-switch-country">${v.type}</span>
+                </button>
+              `).join("")}
             </div>
           ` : ""}
         `;
@@ -156,17 +108,99 @@ document.addEventListener("DOMContentLoaded", () => {
       bootstrapModal.show();
     }
   
-    filterButtons.forEach((btn) => {
-      if (btn.dataset.category === currentCategory) btn.classList.add("active");
-      else btn.classList.remove("active");
+    // ====== ЛОГИКА ДЛЯ КАТАЛОГА (catalog.html) ======
+    const grid = document.getElementById("productsGrid");
+    if (grid && typeof ALL_PRODUCTS !== "undefined") {
+      const filterButtons = document.querySelectorAll(".category-filter-btn");
+      let currentCategory = "oil";
   
-      btn.addEventListener("click", () => {
-        filterButtons.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentCategory = btn.dataset.category;
-        renderProducts();
+      function renderCatalog() {
+        const filtered = ALL_PRODUCTS.filter((item) => item.category === currentCategory);
+        grid.innerHTML = filtered.map((item) => `
+          <div class="col-12 col-sm-6 col-lg-4" data-aos="fade-up">
+            <div class="product-card h-100 d-flex flex-column" data-product-id="${item.id}">
+              <div class="product-img-wrap">
+                <img src="${item.image}" alt="${item.brand}" class="product-img" loading="lazy"
+                     data-fallback-brand="${item.brand}" data-fallback-category="${item.categoryName}">
+                <span class="product-badge">${item.categoryName}</span>
+              </div>
+              <div class="p-3 d-flex flex-column flex-grow-1">
+                <h5 class="product-title mb-2">${item.brand}</h5>
+                <p class="product-specs mb-3">${item.shortDesc}</p>
+                <div class="mt-auto d-flex align-items-center justify-content-between pt-2 border-top">
+                  <span class="stock-label"><i class="bi bi-check-circle-fill me-1"></i>Уточняйте наличие</span>
+                  <span class="btn btn-sm btn-outline-brand">Подробнее</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join("");
+  
+        attachImageFallbacks(grid);
+        grid.querySelectorAll(".product-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            const id = Number(card.dataset.productId);
+            const product = ALL_PRODUCTS.find((p) => p.id === id);
+            if (product) openProductModal(product);
+          });
+        });
+      }
+  
+      filterButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.category === currentCategory);
+        btn.addEventListener("click", () => {
+          filterButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentCategory = btn.dataset.category;
+          renderCatalog();
+        });
       });
-    });
   
-    renderProducts();
+      renderCatalog();
+    }
+  
+    // ====== ЛОГИКА ДЛЯ ГЛАВНОЙ (index.html): горизонтальная лента хитов ======
+    const slider = document.getElementById("popularSlider");
+    if (slider && typeof ALL_PRODUCTS !== "undefined" && typeof POPULAR_BRANDS !== "undefined") {
+      const popularItems = POPULAR_BRANDS
+        .map((b) => ALL_PRODUCTS.find((p) => p.brand === b))
+        .filter(Boolean);
+  
+      slider.innerHTML = popularItems.map((item) => `
+        <div class="popular-slide">
+          <div class="product-card h-100 d-flex flex-column" data-product-id="${item.id}">
+            <div class="product-img-wrap">
+              <img src="${item.image}" alt="${item.brand}" class="product-img" loading="lazy"
+                   data-fallback-brand="${item.brand}" data-fallback-category="${item.categoryName}">
+              <span class="product-badge">${item.categoryName}</span>
+            </div>
+            <div class="p-3 d-flex flex-column flex-grow-1">
+              <h5 class="product-title mb-2">${item.brand}</h5>
+              <p class="product-specs mb-3">${item.shortDesc}</p>
+              <div class="mt-auto d-flex align-items-center justify-content-between pt-2 border-top">
+                <span class="stock-label"><i class="bi bi-check-circle-fill me-1"></i>Уточняйте наличие</span>
+                <span class="btn btn-sm btn-outline-brand">Подробнее</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+  
+      attachImageFallbacks(slider);
+  
+      slider.querySelectorAll(".product-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const id = Number(card.dataset.productId);
+          const product = ALL_PRODUCTS.find((p) => p.id === id);
+          if (product) openProductModal(product);
+        });
+      });
+  
+      const prevBtn = document.getElementById("popularPrev");
+      const nextBtn = document.getElementById("popularNext");
+      const scrollAmount = () => Math.min(slider.clientWidth * 0.8, 300);
+  
+      if (prevBtn) prevBtn.addEventListener("click", () => slider.scrollBy({ left: -scrollAmount(), behavior: "smooth" }));
+      if (nextBtn) nextBtn.addEventListener("click", () => slider.scrollBy({ left: scrollAmount(), behavior: "smooth" }));
+    }
   });
