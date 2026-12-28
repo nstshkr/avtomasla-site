@@ -16,7 +16,7 @@ function slugifyBrand(str) {
     .replace(/^-+|-+$/g, "");
 }
 
-// Официальные домены брендов для получения реальных логотипов (Яндекс.Фавикон)
+// Официальные домены (оставлены как резерв, если локальное фото ещё не добавлено)
 const BRAND_DOMAINS = {
   "LUKOIL": "lukoil.ru",
   "GENERAL MOTORS": "gm.com",
@@ -77,6 +77,7 @@ const BRAND_DOMAINS = {
 const BRAND_DATA = [
   {
     brand: "LUKOIL",
+    brandImage: "images/brands/lukoil.jpg",
     shortDesc: "Моторные масла ЛУКОЙЛ: синтетика и полусинтетика, разные фасовки.",
     variants: [
       { name: "GENESIS ARMORTECH", type: "Синтетика", viscosities: "0W-20, 0W-30, 5W-30, 5W-40", approvals: "API SP/SN, ACEA A3/B4, C3", desc: "Флагманская линейка (JP, FD, HK, SQ, GC, CN, DX1, DPF/GPF, DIESEL). Фасовка: 1 л, 4 л." },
@@ -89,6 +90,7 @@ const BRAND_DATA = [
   },
   {
     brand: "GENERAL MOTORS",
+    brandImage: "images/brands/general-motors.jpg",
     shortDesc: "Оригинальные моторные масла General Motors (GM).",
     variants: [
       { name: "Dexos 2", type: "Синтетика", viscosities: "5W-30", approvals: "dexos2", desc: "Оригинальное синтетическое масло для двигателей GM. Фасовка: 1 л, 4 л, 5 л." }
@@ -96,6 +98,7 @@ const BRAND_DATA = [
   },
   {
     brand: "ZIC",
+    brandImage: "images/brands/zic.jpg",
     shortDesc: "Моторные масла ZIC (Южная Корея): синтетика и полусинтетика.",
     variants: [
       { name: "X9 / X9 FE / X9 LS / X9 LS DIESEL", type: "Синтетика", viscosities: "5W-30, 5W-40", approvals: "API SP/SN, ACEA C2/C3", desc: "Синтетические масла для бензиновых и дизельных двигателей. Фасовка: 1 л, 4 л." },
@@ -107,6 +110,7 @@ const BRAND_DATA = [
   },
   {
     brand: "TOYOTA",
+    brandImage: "images/brands/toyota.jpg",
     shortDesc: "Оригинальные моторные масла TOYOTA.",
     variants: [
       { name: "MOTOR OIL SP / SP GF-6A / SN", type: "Синтетика", viscosities: "0W-20, 5W-30, 5W-40", approvals: "API SP, ILSAC GF-6A", desc: "Оригинальные масла Toyota. Фасовка: 1 л, 4 л." },
@@ -117,6 +121,7 @@ const BRAND_DATA = [
   },
   {
     brand: "SINTEC",
+    brandImage: "images/brands/sintec.jpg",
     shortDesc: "Моторные масла SINTEC: синтетика и полусинтетика.",
     variants: [
       { name: "Platinum 7000", type: "Синтетика", viscosities: "5W-30, 5W-40", approvals: "ACEA A3/B4, A5/B5, API SL/CF, SN/CF", desc: "Синтетические масла. Фасовка: 1 л, 4 л, 5 л." },
@@ -126,6 +131,7 @@ const BRAND_DATA = [
   },
   {
     brand: "Hyundai-KIA",
+    brandImage: "images/brands/hyundai-kia.jpg",
     shortDesc: "Оригинальные моторные масла Hyundai / KIA.",
     variants: [
       { name: "Turbo SYN Gasoline", type: "Синтетика", viscosities: "5W-30", approvals: "API SN/SP", desc: "Для турбированных бензиновых двигателей. Фасовка: 1 л, 4 л." },
@@ -135,6 +141,7 @@ const BRAND_DATA = [
   },
   {
     brand: "NISSAN",
+    brandImage: "images/brands/nissan.jpg",
     shortDesc: "Оригинальные моторные масла NISSAN.",
     variants: [
       { name: "Motor Oil", type: "Синтетика", viscosities: "5W-40", approvals: "API SN/CF", desc: "Оригинальное синтетическое масло Nissan. Фасовка: 1 л, 5 л." }
@@ -142,6 +149,7 @@ const BRAND_DATA = [
   },
   {
     brand: "S-Oil",
+    brandImage: "images/brands/s-oil.jpg",
     shortDesc: "Моторные масла S-Oil (Южная Корея).",
     variants: [
       { name: "7 RED #9 SP", type: "Синтетика", viscosities: "0W-20, 5W-30, 5W-40", approvals: "API SP, ACEA A3/B4", desc: "Синтетические масла серии RED. Фасовка: 1 л, 4 л." },
@@ -152,6 +160,7 @@ const BRAND_DATA = [
   },
   {
     brand: "FORD",
+    brandImage: "images/brands/ford.jpg",
     shortDesc: "Оригинальные моторные масла FORD.",
     variants: [
       { name: "MOTORCRAFT A5", type: "Синтетика", viscosities: "5W-30", approvals: "ACEA A5/B5, API SN", desc: "Оригинальное масло Ford Motorcraft. Фасовка: 1 л, 5 л." },
@@ -160,6 +169,7 @@ const BRAND_DATA = [
   },
   {
     brand: "BMW",
+    brandImage: "images/brands/bmw.jpg",
     shortDesc: "Оригинальные моторные масла BMW TwinPower Turbo.",
     variants: [
       { name: "TwinPower Turbo Longlife-04", type: "Синтетика", viscosities: "5W-30", approvals: "BMW Longlife-04, ACEA C3", desc: "Оригинальное масло для современных двигателей BMW. Фасовка: 1 л." },
@@ -168,6 +178,7 @@ const BRAND_DATA = [
   },
   {
     brand: "Mobil",
+    brandImage: "images/brands/mobil.jpg",
     shortDesc: "Моторные масла Mobil: синтетика премиум-класса.",
     variants: [
       { name: "Mobil 1 ESP", type: "Синтетика", viscosities: "5W-30", approvals: "ACEA C2/C3, API SP, MB 229.51, VW 504/507", desc: "Флагманская синтетика с низкой зольностью. Фасовка: 1 л, 4 л, 5 л." },
@@ -177,6 +188,7 @@ const BRAND_DATA = [
   },
   {
     brand: "Rosneft",
+    brandImage: "images/brands/rosneft.jpg",
     shortDesc: "Моторные масла Роснефть (Rosneft Magnum).",
     variants: [
       { name: "Magnum Ultratec", type: "Синтетика", viscosities: "5W-40", approvals: "API SN/CF, ACEA A3/B4", desc: "Синтетическое масло. Фасовка: 1 л, 4 л." },
@@ -186,6 +198,7 @@ const BRAND_DATA = [
   },
   {
     brand: "VAG",
+    brandImage: "images/brands/vag.jpg",
     shortDesc: "Оригинальные моторные масла VAG (VW / Audi / Skoda / Seat).",
     variants: [
       { name: "LongLife III FE", type: "Синтетика", viscosities: "0W-30", approvals: "VW 504.00/507.00", desc: "Малозольное энергосберегающее масло. Фасовка: 1 л, 5 л." },
@@ -196,6 +209,7 @@ const BRAND_DATA = [
   },
   {
     brand: "ELF",
+    brandImage: "images/brands/elf.jpg",
     shortDesc: "Моторные масла ELF (TotalEnergies).",
     variants: [
       { name: "EVOLUTION 900 SXR", type: "Синтетика", viscosities: "5W-30, 5W-40", approvals: "ACEA A3/B4, C3, API SN/CF", desc: "Популярная линейка синтетики. Фасовка: 1 л, 4 л, 5 л." },
@@ -205,6 +219,7 @@ const BRAND_DATA = [
   },
   {
     brand: "LIQUI MOLY",
+    brandImage: "images/brands/liqui-moly.jpg",
     shortDesc: "Немецкие моторные масла LIQUI MOLY.",
     variants: [
       { name: "Molygen New Generation", type: "Синтетика", viscosities: "5W-30, 5W-40", approvals: "API SP/SN, ACEA C3", desc: "Синтетика с антифрикционным пакетом Molygen. Фасовка: 1 л, 4 л, 5 л." },
@@ -215,6 +230,7 @@ const BRAND_DATA = [
   },
   {
     brand: "Shell",
+    brandImage: "images/brands/shell.jpg",
     shortDesc: "Моторные масла Shell Helix: синтетика и полусинтетика.",
     variants: [
       { name: "Helix Ultra / Ultra SP / Ultra ECT C3", type: "Синтетика", viscosities: "5W-30, 5W-40", approvals: "ACEA A3/B4, C2/C3, API SP", desc: "Флагманская синтетика Shell. Фасовка: 1 л, 4 л." },
@@ -224,6 +240,7 @@ const BRAND_DATA = [
   },
   {
     brand: "TotalEnergies",
+    brandImage: "images/brands/totalenergies.jpg",
     shortDesc: "Моторные масла TotalEnergies (QUARTZ).",
     variants: [
       { name: "QUARTZ INEO ECS", type: "Синтетика", viscosities: "5W-30", approvals: "ACEA C2, API SN", desc: "Малозольное энергосберегающее масло. Фасовка: 1 л, 4 л, 5 л." },
@@ -233,6 +250,7 @@ const BRAND_DATA = [
   },
   {
     brand: "Gazpromneft",
+    brandImage: "images/brands/gazpromneft.jpg",
     shortDesc: "Моторные масла Газпромнефть.",
     variants: [
       { name: "Premium N", type: "Синтетика", viscosities: "5W-40", approvals: "API SN/CF, ACEA A3/B4", desc: "Синтетическое масло. Фасовка: 1 л, 4 л." },
@@ -242,6 +260,7 @@ const BRAND_DATA = [
   },
   {
     brand: "MERCEDES-BENZ",
+    brandImage: "images/brands/mercedes-benz.jpg",
     shortDesc: "Оригинальные моторные масла MERCEDES-BENZ.",
     variants: [
       { name: "StarParts Engine Oil 5W-40 MB 229.5", type: "Синтетика", viscosities: "5W-40", approvals: "MB 229.5", desc: "Оригинальное синтетическое масло. Фасовка: 1 л, 5 л." },
@@ -250,6 +269,7 @@ const BRAND_DATA = [
   },
   {
     brand: "Castrol",
+    brandImage: "images/brands/castrol.jpg",
     shortDesc: "Моторные масла Castrol.",
     variants: [
       { name: "EDGE LL", type: "Синтетика", viscosities: "5W-30", approvals: "ACEA C3, API SN, VW 504/507, BMW LL-04", desc: "Синтетическое масло с длинным интервалом замены. Фасовка: 4 л." }
@@ -257,6 +277,7 @@ const BRAND_DATA = [
   },
   {
     brand: "MITSUBISHI",
+    brandImage: "images/brands/mitsubishi.jpg",
     shortDesc: "Оригинальные моторные масла MITSUBISHI.",
     variants: [
       { name: "ENGINE OIL API SP", type: "Синтетика", viscosities: "5W-30", approvals: "API SP", desc: "Оригинальное синтетическое масло. Фасовка: 4 л." }
@@ -264,6 +285,7 @@ const BRAND_DATA = [
   },
   {
     brand: "FUCHS",
+    brandImage: "images/brands/fuchs.jpg",
     shortDesc: "Моторные масла FUCHS (TITAN).",
     variants: [
       { name: "TITAN GT1 PRO C-3", type: "Синтетика", viscosities: "5W-30", approvals: "ACEA C3, API SN, VW 504/507, BMW LL-04, MB 229.51", desc: "Синтетическое масло с расширенными допусками. Фасовка: 5 л." },
@@ -273,6 +295,7 @@ const BRAND_DATA = [
   },
   {
     brand: "IDEMITSU",
+    brandImage: "images/brands/idemitsu.jpg",
     shortDesc: "Моторные масла IDEMITSU (Япония).",
     variants: [
       { name: "SN/GF-5 Fully-Synthetic", type: "Синтетика", viscosities: "5W-30", approvals: "API SN, ILSAC GF-5", desc: "Полностью синтетическое масло. Фасовка: 4 л." }
@@ -280,6 +303,7 @@ const BRAND_DATA = [
   },
   {
     brand: "MAZDA",
+    brandImage: "images/brands/mazda.jpg",
     shortDesc: "Оригинальные моторные масла MAZDA.",
     variants: [
       { name: "Original oil Ultra", type: "Синтетика", viscosities: "5W-30", approvals: "API SN, ILSAC GF-5", desc: "Оригинальное синтетическое масло. Фасовка: 5 л." }
@@ -287,6 +311,7 @@ const BRAND_DATA = [
   },
   {
     brand: "SRS",
+    brandImage: "images/brands/srs.jpg",
     shortDesc: "Моторные масла SRS: синтетика и полусинтетика с европейскими допусками.",
     variants: [
       { name: "SRS Viva 1", type: "Синтетика", viscosities: "5W-30, 5W-40", approvals: "API SN/CF, ACEA A3/B4", desc: "Синтетические масла для современных двигателей." },
@@ -295,6 +320,7 @@ const BRAND_DATA = [
   },
   {
     brand: "ARAL",
+    brandImage: "images/brands/aral.jpg",
     shortDesc: "Немецкие моторные масла ARAL.",
     variants: [
       { name: "Aral SuperTronic", type: "Синтетика", viscosities: "0W-40, 5W-30, 5W-40", approvals: "ACEA C2/C3, API SN/CF, MB 229.51, VW 502/505, BMW LL-04", desc: "Полностью синтетические масла." },
@@ -304,6 +330,7 @@ const BRAND_DATA = [
   },
   {
     brand: "NOMAD LUBRICANTS",
+    brandImage: "images/brands/nomad-lubricants.jpg",
     shortDesc: "Моторные масла NOMAD Lubricants.",
     variants: [
       { name: "NOMAD NOVO 7000", type: "Полусинтетика", viscosities: "10W-40", approvals: "API SL/CF", desc: "Полусинтетическое масло для бензиновых и дизельных двигателей." }
@@ -311,6 +338,7 @@ const BRAND_DATA = [
   },
   {
     brand: "Motorex",
+    brandImage: "images/brands/motorex.jpg",
     shortDesc: "Швейцарские моторные масла Motorex.",
     variants: [
       { name: "MOTOREX XPERIENCE", type: "Синтетика", viscosities: "0W-30, 5W-40, 10W-60", approvals: "ACEA C3, API SN", desc: "Полностью синтетические масла высокого класса." },
@@ -320,26 +348,97 @@ const BRAND_DATA = [
   },
   {
     brand: "MANNOL",
+    brandImage: "images/brands/mannol.jpg",
     shortDesc: "Моторные масла MANNOL.",
     variants: [
       { name: "MANNOL Elite", type: "Синтетика", viscosities: "5W-40", approvals: "ACEA A3/B4, API SN/CF", desc: "Универсальное синтетическое масло с эстерами." },
       { name: "MANNOL Classic", type: "Полусинтетика", viscosities: "10W-40", approvals: "ACEA A3/B4, API SL/CF", desc: "Полусинтетическое масло." }
     ]
   },
-  { brand: "PENTOLUB", shortDesc: "Моторные масла PENTOLUB.", variants: null },
-  { brand: "TAIF Lubricants", shortDesc: "Моторные масла TAIF Lubricants.", variants: null },
-  { brand: "EUROREPAR", shortDesc: "Моторные масла EUROREPAR.", variants: null },
-  { brand: "Pentosin", shortDesc: "Моторные масла Pentosin.", variants: null },
-  { brand: "TATNEFT", shortDesc: "Моторные масла ТАТНЕФТЬ.", variants: null },
-  { brand: "NOVONOL", shortDesc: "Моторные масла NOVONOL.", variants: null },
-  { brand: "Everest", shortDesc: "Моторные масла Everest.", variants: null },
-  { brand: "Swag", shortDesc: "Моторные масла Swag.", variants: null },
-  { brand: "UNIL", shortDesc: "Моторные масла UNIL.", variants: null },
-  { brand: "BP", shortDesc: "Моторные масла BP.", variants: null },
-  { brand: "SUBARU", shortDesc: "Оригинальные моторные масла SUBARU.", variants: null },
-  { brand: "Хадо", shortDesc: "Моторные масла Хадо (XADO).", variants: null },
-  { brand: "FQ", shortDesc: "Моторные масла FQ.", variants: null },
-  { brand: "Taneco", shortDesc: "Моторные масла Taneco.", variants: null }
+  {
+    brand: "PENTOLUB",
+    brandImage: "images/brands/pentolub.jpg",
+    shortDesc: "Моторные масла PENTOLUB.",
+    variants: null
+  },
+  {
+    brand: "TAIF Lubricants",
+    brandImage: "images/brands/taif-lubricants.jpg",
+    shortDesc: "Моторные масла TAIF Lubricants.",
+    variants: null
+  },
+  {
+    brand: "EUROREPAR",
+    brandImage: "images/brands/eurorepar.jpg",
+    shortDesc: "Моторные масла EUROREPAR.",
+    variants: null
+  },
+  {
+    brand: "Pentosin",
+    brandImage: "images/brands/pentosin.jpg",
+    shortDesc: "Моторные масла Pentosin.",
+    variants: null
+  },
+  {
+    brand: "TATNEFT",
+    brandImage: "images/brands/tatneft.jpg",
+    shortDesc: "Моторные масла ТАТНЕФТЬ.",
+    variants: null
+  },
+  {
+    brand: "NOVONOL",
+    brandImage: "images/brands/novonol.jpg",
+    shortDesc: "Моторные масла NOVONOL.",
+    variants: null
+  },
+  {
+    brand: "Everest",
+    brandImage: "images/brands/everest.jpg",
+    shortDesc: "Моторные масла Everest.",
+    variants: null
+  },
+  {
+    brand: "Swag",
+    brandImage: "images/brands/swag.jpg",
+    shortDesc: "Моторные масла Swag.",
+    variants: null
+  },
+  {
+    brand: "UNIL",
+    brandImage: "images/brands/unil.jpg",
+    shortDesc: "Моторные масла UNIL.",
+    variants: null
+  },
+  {
+    brand: "BP",
+    brandImage: "images/brands/bp.jpg",
+    shortDesc: "Моторные масла BP.",
+    variants: null
+  },
+  {
+    brand: "SUBARU",
+    brandImage: "images/brands/subaru.jpg",
+    shortDesc: "Оригинальные моторные масла SUBARU.",
+    variants: null
+  },
+  {
+    brand: "Хадо",
+    brandImage: "images/brands/hado.jpg",
+    shortDesc: "Моторные масла Хадо (XADO).",
+    variants: null
+  },
+  {
+    brand: "FQ",
+    brandImage: "images/brands/fq.jpg",
+    shortDesc: "Моторные масла FQ.",
+    variants: null
+  },
+  {
+    brand: "Taneco",
+    brandImage: "images/brands/taneco.jpg",
+    shortDesc: "Моторные масла Taneco.",
+    variants: null
+  }
 ];
 
 const DEFAULT_VARIANTS = [
@@ -354,7 +453,6 @@ const PRODUCTS = BRAND_DATA.map((item, index) => {
 
   const variants = variantsSource.map((v, vIdx) => ({
     ...v,
-    // Отдельное фото линейки внутри карточки товара
     image: v.image || `images/oils/oil-${brandSlug}-${vIdx + 1}.jpg`
   }));
 
@@ -363,7 +461,7 @@ const PRODUCTS = BRAND_DATA.map((item, index) => {
     category: "oil",
     categoryName: "Моторные масла",
     brand: item.brand,
-    brandImage: item.brandImage || "", // при желании можно указать локальный логотип: "images/brands/lukoil.jpg"
+    brandImage: item.brandImage || `images/brands/${brandSlug}.jpg`,
     image: `images/oils/oil-${brandSlug}-1.jpg`,
     shortDesc: item.shortDesc,
     variants
@@ -371,21 +469,102 @@ const PRODUCTS = BRAND_DATA.map((item, index) => {
 });
 
 const FILTER_BRANDS = [
-  { id: 101, category: "filter", categoryName: "Фильтры", brand: "MANN", image: "images/oils/filter-mann-1.jpg", shortDesc: "Фильтры MANN и качественные аналоги для ТО.", specs: "Типы: масляные, воздушные, салонные, топливные. Большой выбор типоразмеров." },
-  { id: 102, category: "filter", categoryName: "Фильтры", brand: "Bosch", image: "images/oils/filter-bosch-1.jpg", shortDesc: "Фильтры Bosch для планового технического обслуживания.", specs: "Типы: масляные, воздушные, салонные. Широкий выбор размеров." },
-  { id: 103, category: "filter", categoryName: "Фильтры", brand: "Filtron", image: "images/oils/filter-filtron-1.jpg", shortDesc: "Фильтры Filtron для технического обслуживания.", specs: "Типы: масляные, воздушные, салонные, топливные." },
-  { id: 104, category: "filter", categoryName: "Фильтры", brand: "Mahle", image: "images/oils/filter-mahle-1.jpg", shortDesc: "Фильтры Mahle премиального качества.", specs: "Типы: масляные, воздушные, салонные." }
+  {
+    id: 101,
+    category: "filter",
+    categoryName: "Фильтры",
+    brand: "MANN",
+    brandImage: "images/brands/mann.jpg",
+    image: "images/oils/filter-mann-1.jpg",
+    shortDesc: "Фильтры MANN и качественные аналоги для ТО.",
+    specs: "Типы: масляные, воздушные, салонные, топливные. Большой выбор типоразмеров."
+  },
+  {
+    id: 102,
+    category: "filter",
+    categoryName: "Фильтры",
+    brand: "Bosch",
+    brandImage: "images/brands/bosch.jpg",
+    image: "images/oils/filter-bosch-1.jpg",
+    shortDesc: "Фильтры Bosch для планового технического обслуживания.",
+    specs: "Типы: масляные, воздушные, салонные. Широкий выбор размеров."
+  },
+  {
+    id: 103,
+    category: "filter",
+    categoryName: "Фильтры",
+    brand: "Filtron",
+    brandImage: "images/brands/filtron.jpg",
+    image: "images/oils/filter-filtron-1.jpg",
+    shortDesc: "Фильтры Filtron для технического обслуживания.",
+    specs: "Типы: масляные, воздушные, салонные, топливные."
+  },
+  {
+    id: 104,
+    category: "filter",
+    categoryName: "Фильтры",
+    brand: "Mahle",
+    brandImage: "images/brands/mahle.jpg",
+    image: "images/oils/filter-mahle-1.jpg",
+    shortDesc: "Фильтры Mahle премиального качества.",
+    specs: "Типы: масляные, воздушные, салонные."
+  }
 ];
 
 const LIQUID_BRANDS = [
-  { id: 201, category: "liquid", categoryName: "Жидкости и смазки", brand: "Антифризы", image: "images/oils/liquid-antifreeze-1.jpg", shortDesc: "Охлаждающие жидкости для системы охлаждения двигателя.", specs: "Классы: G11, G12, G12+ (зелёные, синие, красные/розовые). Фасовка: 1 л, 5 л." },
-  { id: 202, category: "liquid", categoryName: "Жидкости и смазки", brand: "Тормозные жидкости", image: "images/oils/liquid-brake-1.jpg", shortDesc: "Тормозные жидкости для легковых автомобилей.", specs: "Классы: DOT-4 и другие. Фасовка: 0,5 л, 1 л." },
-  { id: 203, category: "liquid", categoryName: "Жидкости и смазки", brand: "Смазки", image: "images/oils/liquid-grease-1.jpg", shortDesc: "Пластичные смазки и средства для обслуживания узлов.", specs: "Виды: литиевые, силиконовые, универсальные. Фасовка: тубы, банки, аэрозоли." }
+  {
+    id: 201,
+    category: "liquid",
+    categoryName: "Жидкости и смазки",
+    brand: "Антифризы",
+    brandImage: "images/brands/antifrizy.jpg",
+    image: "images/oils/liquid-antifreeze-1.jpg",
+    shortDesc: "Охлаждающие жидкости для системы охлаждения двигателя.",
+    specs: "Классы: G11, G12, G12+ (зелёные, синие, красные/розовые). Фасовка: 1 л, 5 л."
+  },
+  {
+    id: 202,
+    category: "liquid",
+    categoryName: "Жидкости и смазки",
+    brand: "Тормозные жидкости",
+    brandImage: "images/brands/tormoznye-zhidkosti.jpg",
+    image: "images/oils/liquid-brake-1.jpg",
+    shortDesc: "Тормозные жидкости для легковых автомобилей.",
+    specs: "Классы: DOT-4 и другие. Фасовка: 0,5 л, 1 л."
+  },
+  {
+    id: 203,
+    category: "liquid",
+    categoryName: "Жидкости и смазки",
+    brand: "Смазки",
+    brandImage: "images/brands/smazki.jpg",
+    image: "images/oils/liquid-grease-1.jpg",
+    shortDesc: "Пластичные смазки и средства для обслуживания узлов.",
+    specs: "Виды: литиевые, силиконовые, универсальные. Фасовка: тубы, банки, аэрозоли."
+  }
 ];
 
 const MISC_BRANDS = [
-  { id: 301, category: "misc", categoryName: "Автотовары и аксессуары", brand: "Автохимия", image: "images/oils/misc-chem-1.jpg", shortDesc: "Очистители, присадки и средства для ухода за автомобилем.", specs: "Категории: очистители, присадки, средства для салона и кузова." },
-  { id: 302, category: "misc", categoryName: "Автотовары и аксессуары", brand: "Щётки и аксессуары", image: "images/oils/misc-accessories-1.jpg", shortDesc: "Аксессуары для повседневной эксплуатации автомобиля.", specs: "Щётки стеклоочистителя разных размеров, крепёж, расходные элементы." }
+  {
+    id: 301,
+    category: "misc",
+    categoryName: "Автотовары и аксессуары",
+    brand: "Автохимия",
+    brandImage: "images/brands/avtohimiya.jpg",
+    image: "images/oils/misc-chem-1.jpg",
+    shortDesc: "Очистители, присадки и средства для ухода за автомобилем.",
+    specs: "Категории: очистители, присадки, средства для салона и кузова."
+  },
+  {
+    id: 302,
+    category: "misc",
+    categoryName: "Автотовары и аксессуары",
+    brand: "Щётки и аксессуары",
+    brandImage: "images/brands/shchetki-i-aksessuary.jpg",
+    image: "images/oils/misc-accessories-1.jpg",
+    shortDesc: "Аксессуары для повседневной эксплуатации автомобиля.",
+    specs: "Щётки стеклоочистителя разных размеров, крепёж, расходные элементы."
+  }
 ];
 
 const ALL_PRODUCTS = [...PRODUCTS, ...FILTER_BRANDS, ...LIQUID_BRANDS, ...MISC_BRANDS];

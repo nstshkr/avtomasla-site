@@ -20,6 +20,132 @@ document.addEventListener("DOMContentLoaded", () => {
       misc: "Автотовары и аксессуары"
     };
   
+    // ====== ПОИСК: русские слова, транслит, нормализация ======
+    const SEARCH_TRANSLIT = {
+      а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z",
+      и: "i", й: "i", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r",
+      с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh",
+      щ: "sh", ъ: "", ы: "i", ь: "", э: "e", ю: "u", я: "a"
+    };
+  
+    function normalizeSearchText(str) {
+      if (!str) return "";
+      let s = String(str).toLowerCase().replace(/ё/g, "е");
+  
+      s = s
+        .split("")
+        .map((ch) => (SEARCH_TRANSLIT[ch] !== undefined ? SEARCH_TRANSLIT[ch] : ch))
+        .join("");
+  
+      s = s
+        .replace(/sch/g, "sh")
+        .replace(/ph/g, "f")
+        .replace(/ck/g, "k")
+        .replace(/c/g, "k")
+        .replace(/w/g, "v")
+        .replace(/y/g, "i")
+        .replace(/j/g, "i")
+        .replace(/x/g, "ks")
+        .replace(/([a-z])\1+/g, "$1") // схлопываем двойные буквы (mann -> man)
+        .replace(/[^a-z0-9]+/g, "");
+  
+      return s;
+    }
+  
+    // Русские/разговорные алиасы для брендов и категорий
+    const BRAND_ALIASES = {
+      "LUKOIL": ["лукоил", "лукойл", "лук", "лук ойл"],
+      "GENERAL MOTORS": ["джи эм", "джм", "gm", "дженерал моторс"],
+      "ZIC": ["зик"],
+      "TOYOTA": ["тойота", "тайота"],
+      "SINTEC": ["синтек"],
+      "Hyundai-KIA": ["хендай", "хёндай", "хундай", "киа", "хендай-киа", "хендай киа"],
+      "NISSAN": ["ниссан", "нисан"],
+      "S-Oil": ["с-оил", "с оил", "с-ойл", "соил", "эс оил"],
+      "FORD": ["форд"],
+      "BMW": ["бмв"],
+      "Mobil": ["мобил", "мобил 1"],
+      "Rosneft": ["роснефть", "роснефт"],
+      "VAG": ["ваг", "фольксваген", "ауди", "шкода", "vw"],
+      "ELF": ["эльф", "элф"],
+      "LIQUI MOLY": ["ликви моли", "ликвимоли", "ликви-моли"],
+      "Shell": ["шелл", "шел", "шель"],
+      "TotalEnergies": ["тотал", "тоталь", "тоталэнерджи", "тотал энерджи", "тоталэнержи"],
+      "Gazpromneft": ["газпромнефть", "газпром", "газпром нефть"],
+      "MERCEDES-BENZ": ["мерседес", "мерс", "мерседес-бенц", "мерседес бенц"],
+      "Castrol": ["кастрол"],
+      "MITSUBISHI": ["мицубиси", "митсубиси", "мицубиши"],
+      "FUCHS": ["фукс"],
+      "IDEMITSU": ["идемицу"],
+      "MAZDA": ["мазда"],
+      "SRS": ["срс", "с-р-с", "эс ар эс"],
+      "ARAL": ["арал"],
+      "NOMAD LUBRICANTS": ["номад", "номад лурикантс", "номад смазки"],
+      "Motorex": ["моторекс"],
+      "MANNOL": ["маннол", "манол"],
+      "PENTOLUB": ["пентошиб", "пенто луб", "пенто"],
+      "TAIF Lubricants": ["таиф", "таиф смазки"],
+      "EUROREPAR": ["еврорепар", "еурорепар"],
+      "Pentosin": ["пентосин"],
+      "TATNEFT": ["татнефть", "татнефт"],
+      "NOVONOL": ["новонол"],
+      "Everest": ["эверест"],
+      "Swag": ["сваг"],
+      "UNIL": ["унил"],
+      "BP": ["бп", "би-пи", "би пи"],
+      "SUBARU": ["субару"],
+      "Хадо": ["хадо", "xado"],
+      "FQ": ["фк", "эф кью", "фкью"],
+      "Taneco": ["танеко"],
+      "MANN": ["ман", "манн", "манн-фильтр", "ман фильтр"],
+      "Bosch": ["бош"],
+      "Filtron": ["фильтрон", "филтрон"],
+      "Mahle": ["мале", "махле"],
+      "Антифризы": ["антифриз", "охлаждающая жидкость"],
+      "Тормозные жидкости": ["тормозная жидкость", "тормозуха", "тормозная"],
+      "Смазки": ["смазка", "литол", "солидол", "графитка"],
+      "Автохимия": ["химия", "присадки", "очистители", "автохимия"],
+      "Щётки и аксессуары": ["щетки", "щётки", "дворники", "аксессуары"]
+    };
+  
+    function itemMatchesSearch(item, query) {
+      const qRaw = query.trim().toLowerCase();
+      if (!qRaw) return true;
+  
+      const qNorm = normalizeSearchText(qRaw);
+      if (!qNorm) return true;
+  
+      const rawFields = [
+        item.brand || "",
+        item.shortDesc || "",
+        item.specs || "",
+        ...(item.variants || []).flatMap((v) => [
+          v.name || "",
+          v.type || "",
+          v.viscosities || "",
+          v.approvals || "",
+          v.desc || ""
+        ])
+      ];
+  
+      const aliases =
+        typeof BRAND_ALIASES !== "undefined" && BRAND_ALIASES[item.brand]
+          ? BRAND_ALIASES[item.brand]
+          : [];
+  
+      rawFields.push(...aliases);
+  
+      // 1. Прямое совпадение (рус/англ/подстрока)
+      for (const f of rawFields) {
+        if (f && f.toLowerCase().includes(qRaw)) return true;
+      }
+  
+      // 2. Нормализованное/транслитерированное совпадение
+      const normalizedFields = rawFields.map((f) => normalizeSearchText(f));
+      return normalizedFields.some((nf) => nf.includes(qNorm));
+    }
+  
+    // ====== Модальное окно ======
     const modalElement = document.getElementById("productModal");
     const modalBody = document.getElementById("productModalBody");
     let bootstrapModal = null;
@@ -36,7 +162,6 @@ document.addEventListener("DOMContentLoaded", () => {
         .replace(/"/g, "&quot;");
     }
   
-    // Получаем официальный логотип бренда
     function getBrandLogoUrl(item) {
       if (item.brandImage) return item.brandImage;
   
@@ -46,7 +171,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return "";
     }
   
-    // Простой аккуратный текстовый фолбэк, если логотип бренда вдруг не загрузился
     function getTextFallbackLogo(brand, subtitle) {
       const safeBrand = escapeSvgText(brand);
       const safeSub = escapeSvgText(subtitle || "");
@@ -67,15 +191,17 @@ document.addEventListener("DOMContentLoaded", () => {
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
   
-    // Навешиваем умную подмену: сначала официальный логотип бренда, при ошибке — текстовая карточка
     function attachBrandLogoFallback(container) {
       container.querySelectorAll("img[data-brand-logo]").forEach((img) => {
         const logoUrl = img.dataset.brandLogo;
-        const textFallback = getTextFallbackLogo(img.dataset.fallbackBrand, img.dataset.fallbackSub);
+        const textFallback = getTextFallbackLogo(
+          img.dataset.fallbackBrand,
+          img.dataset.fallbackSub
+        );
   
         const applyFallback = () => {
           if (img.dataset.fallbackStage === "1") {
-            if (img.dataset.fallbackStage === "1" && img.dataset.svgApplied === "1") return;
+            if (img.dataset.svgApplied === "1") return;
             img.dataset.fallbackStage = "2";
             img.dataset.svgApplied = "1";
             img.src = textFallback;
@@ -94,10 +220,12 @@ document.addEventListener("DOMContentLoaded", () => {
         };
   
         img.addEventListener("error", applyFallback);
-  
-        // Если логотип слишком мелкий (например, битый favicon 16x16/заглушка) — меняем на текстовый
         img.addEventListener("load", () => {
-          if (img.dataset.fallbackStage === "1" && img.naturalWidth > 0 && img.naturalWidth < 24) {
+          if (
+            img.dataset.fallbackStage === "1" &&
+            img.naturalWidth > 0 &&
+            img.naturalWidth < 24
+          ) {
             img.dataset.fallbackStage = "2";
             img.dataset.svgApplied = "1";
             img.src = textFallback;
@@ -114,7 +242,6 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   
-    // Фото внутри карточки товара: сначала конкретное фото масла, потом логотип бренда, потом текст
     function attachModalPhotoFallback(container, brand, variantName, brandLogoUrl) {
       const img = container.querySelector("img.product-modal-photo");
       if (!img) return;
@@ -144,7 +271,6 @@ document.addEventListener("DOMContentLoaded", () => {
       };
   
       img.addEventListener("error", applyFallback);
-  
       img.addEventListener("load", () => {
         if (stage === 1 && img.naturalWidth > 0 && img.naturalWidth < 24) {
           stage = 2;
@@ -165,9 +291,7 @@ document.addEventListener("DOMContentLoaded", () => {
       function renderModalContent() {
         const variant = hasVariants ? product.variants[activeVariantIndex] : null;
         const activePhoto =
-          hasVariants && variant && variant.image
-            ? variant.image
-            : product.image;
+          hasVariants && variant && variant.image ? variant.image : product.image;
   
         const fallbackSub = hasVariants && variant ? variant.name : product.categoryName;
   
@@ -254,19 +378,16 @@ document.addEventListener("DOMContentLoaded", () => {
       }
   
       function renderCatalog() {
-        const query = currentSearch.trim().toLowerCase();
+        const query = currentSearch.trim();
         const isSearching = query.length > 0;
   
-        const matchesQuery = (item) =>
-          !isSearching ||
-          item.brand.toLowerCase().includes(query) ||
-          (item.shortDesc && item.shortDesc.toLowerCase().includes(query));
-  
         const filtered = ALL_PRODUCTS_SAFE.filter(
-          (item) => item.category === currentCategory && matchesQuery(item)
+          (item) => item.category === currentCategory && itemMatchesSearch(item, query)
         );
   
-        const globalMatches = isSearching ? ALL_PRODUCTS_SAFE.filter(matchesQuery) : [];
+        const globalMatches = isSearching
+          ? ALL_PRODUCTS_SAFE.filter((item) => itemMatchesSearch(item, query))
+          : [];
   
         if (filtered.length === 0) {
           grid.innerHTML = "";
@@ -285,7 +406,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (emptyStateTitle) emptyStateTitle.textContent = "В этом разделе не найдено";
             if (emptyStateText) {
               emptyStateText.textContent =
-                `По запросу «${currentSearch.trim()}» в разделе «${CATEGORY_LABELS[currentCategory]}» ничего нет, но есть совпадения в других разделах.`;
+                `По запросу «${query}» в разделе «${CATEGORY_LABELS[currentCategory]}» ничего нет, но есть совпадения в других разделах.`;
             }
   
             if (otherHint && otherButtons) {
@@ -312,7 +433,7 @@ document.addEventListener("DOMContentLoaded", () => {
           } else {
             if (emptyStateTitle) emptyStateTitle.textContent = "Бренд не найден";
             if (emptyStateText) {
-              emptyStateText.textContent = `По запросу «${currentSearch.trim()}» ничего не найдено. Проверьте написание или позвоните нам.`;
+              emptyStateText.textContent = `По запросу «${query}» ничего не найдено. Проверьте написание или позвоните нам.`;
             }
             if (otherHint) otherHint.classList.add("d-none");
           }
@@ -325,7 +446,9 @@ document.addEventListener("DOMContentLoaded", () => {
   
         grid.innerHTML = filtered
           .map((item) => {
-            const logoUrl = getBrandLogoUrl(item) || getTextFallbackLogo(item.brand, item.categoryName);
+            const logoUrl =
+              getBrandLogoUrl(item) || getTextFallbackLogo(item.brand, item.categoryName);
+  
             return `
               <div class="col-12 col-sm-6 col-lg-4" data-aos="fade-up">
                 <div class="product-card h-100 d-flex flex-column" data-product-id="${item.id}">
@@ -420,7 +543,9 @@ document.addEventListener("DOMContentLoaded", () => {
   
       slider.innerHTML = popularItems
         .map((item) => {
-          const logoUrl = getBrandLogoUrl(item) || getTextFallbackLogo(item.brand, item.categoryName);
+          const logoUrl =
+            getBrandLogoUrl(item) || getTextFallbackLogo(item.brand, item.categoryName);
+  
           return `
             <div class="popular-slide">
               <div class="product-card h-100 d-flex flex-column" data-product-id="${item.id}">
@@ -461,7 +586,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const nextBtn = document.getElementById("popularNext");
       const scrollAmount = () => Math.min(slider.clientWidth * 0.8, 300);
   
-      if (prevBtn) prevBtn.addEventListener("click", () => slider.scrollBy({ left: -scrollAmount(), behavior: "smooth" }));
-      if (nextBtn) nextBtn.addEventListener("click", () => slider.scrollBy({ left: scrollAmount(), behavior: "smooth" }));
+      if (prevBtn)
+        prevBtn.addEventListener("click", () =>
+          slider.scrollBy({ left: -scrollAmount(), behavior: "smooth" })
+        );
+      if (nextBtn)
+        nextBtn.addEventListener("click", () =>
+          slider.scrollBy({ left: scrollAmount(), behavior: "smooth" })
+        );
     }
   });
