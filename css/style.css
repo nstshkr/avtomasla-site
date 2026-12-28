@@ -10,11 +10,24 @@
     --border-color: #e2e8f0;
   }
   
-  body {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
     font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color: var(--text-dark);
     background-color: #ffffff;
-    overflow-x: hidden;
+  }
+  
+  img, iframe, video, svg {
+    max-width: 100%;
+    height: auto;
   }
   
   .text-brand-blue { color: var(--brand-blue) !important; }
@@ -22,14 +35,12 @@
   .bg-brand-blue { background-color: var(--brand-blue) !important; }
   .bg-light-blue { background-color: var(--bg-light) !important; }
   
-  /* --- Верхняя инфо-полоса --- */
   .top-bar {
     background-color: var(--brand-blue-dark);
     color: rgba(255, 255, 255, 0.85);
     font-size: 0.875rem;
   }
   
-  /* --- Навбар --- */
   .navbar-custom {
     background: #ffffff;
     box-shadow: 0 2px 16px rgba(15, 61, 145, 0.08);
@@ -46,7 +57,6 @@
     color: var(--brand-blue);
   }
   
-  /* --- Логотип и название --- */
   .site-logo {
     height: 52px;
     width: 52px;
@@ -72,7 +82,6 @@
     color: #09275f !important;
   }
   
-  /* --- Кнопки --- */
   .btn-brand-red {
     background-color: var(--brand-red);
     border-color: var(--brand-red);
@@ -118,7 +127,6 @@
     color: #ffffff;
   }
   
-  /* --- Hero --- */
   .hero-section {
     background: linear-gradient(135deg, var(--brand-blue) 0%, var(--brand-blue-dark) 100%);
     color: #ffffff;
@@ -149,7 +157,6 @@
     margin-bottom: 1rem;
   }
   
-  /* --- Карточки преимуществ --- */
   .advantage-card {
     background: #fff;
     border: 1px solid var(--border-color);
@@ -177,7 +184,6 @@
     margin-bottom: 1rem;
   }
   
-  /* --- Витрина и фильтры --- */
   .category-filter-btn {
     border: 1px solid var(--border-color);
     background: #fff;
@@ -262,7 +268,6 @@
     color: #15803d;
   }
   
-  /* --- Контакты и карта --- */
   .contact-box {
     background: var(--brand-blue);
     color: #fff;
@@ -282,7 +287,6 @@
     border-radius: 18px;
   }
   
-  /* --- Модальное окно --- */
   .product-modal-img-wrap {
     height: 280px;
     background: #f8fafc;
@@ -298,13 +302,55 @@
     font-size: 0.92rem;
   }
   
-  /* --- Подвал --- */
+  .brand-switcher {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+  
+  .brand-switch-btn {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 0.55rem 0.9rem;
+    border-radius: 12px;
+    border: 1.5px solid var(--border-color);
+    background: #fff;
+    color: var(--text-dark);
+    transition: all 0.2s ease;
+    min-width: 130px;
+    text-align: left;
+  }
+  
+  .brand-switch-btn:hover {
+    border-color: var(--brand-blue);
+  }
+  
+  .brand-switch-btn.active {
+    border-color: var(--brand-red);
+    background: #fff5f5;
+    box-shadow: 0 2px 10px rgba(225, 37, 27, 0.12);
+  }
+  
+  .brand-switch-name {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--brand-blue-dark);
+  }
+  
+  .brand-switch-country {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  
   footer {
     background: #0b1c3d;
     color: rgba(255, 255, 255, 0.72);
   }
   
-  /* --- Холст для снежинок поверх всего сайта --- */
   #snow-canvas {
     position: fixed !important;
     top: 0 !important;
@@ -324,5 +370,11 @@
     .site-logo {
       height: 44px;
       width: 44px;
+    }
+    .hero-section {
+      padding: 2.5rem 0;
+    }
+    .product-modal-img-wrap {
+      height: 200px;
     }
   }
