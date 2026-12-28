@@ -3,7 +3,6 @@ document.addEventListener("DOMContentLoaded", () => {
       AOS.init({ duration: 700, once: true, offset: 60 });
     }
   
-    // Собираем полный список товаров даже если ALL_PRODUCTS не определён
     const ALL_PRODUCTS_SAFE =
       typeof ALL_PRODUCTS !== "undefined"
         ? ALL_PRODUCTS
@@ -14,6 +13,13 @@ document.addEventListener("DOMContentLoaded", () => {
             ...(typeof MISC_BRANDS !== "undefined" ? MISC_BRANDS : [])
           ];
   
+    const CATEGORY_LABELS = {
+      oil: "Моторные масла",
+      filter: "Фильтры",
+      liquid: "Жидкости и смазки",
+      misc: "Автотовары и аксессуары"
+    };
+  
     const modalElement = document.getElementById("productModal");
     const modalBody = document.getElementById("productModalBody");
     let bootstrapModal = null;
@@ -22,16 +28,16 @@ document.addEventListener("DOMContentLoaded", () => {
       bootstrapModal = new bootstrap.Modal(modalElement);
     }
   
-    function getFallbackImage(brand, categoryName) {
+    function getFallbackImage(brand, subtitle) {
       const svg = `
         <svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
           <rect width="600" height="400" fill="#eaf0fb"/>
           <rect x="40" y="40" width="520" height="320" rx="24" fill="#ffffff" stroke="#d9e2ec" stroke-width="2"/>
-          <circle cx="300" cy="145" r="48" fill="#0f3d91"/>
-          <path d="M278 140h44M278 155h30" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-          <circle cx="330" cy="164" r="7" fill="#e1251b"/>
-          <text x="300" y="235" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="800" fill="#0f3d91">${brand}</text>
-          <text x="300" y="270" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#64748b">${categoryName}</text>
+          <circle cx="300" cy="140" r="44" fill="#0f3d91"/>
+          <path d="M280 135h40M280 150h28" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="328" cy="158" r="6" fill="#e1251b"/>
+          <text x="300" y="225" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="800" fill="#0f3d91">${brand}</text>
+          <text x="300" y="260" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#64748b">${subtitle || ""}</text>
         </svg>
       `;
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
@@ -39,10 +45,21 @@ document.addEventListener("DOMContentLoaded", () => {
   
     function attachImageFallbacks(container) {
       container.querySelectorAll("img[data-fallback-brand]").forEach((img) => {
+        let stage = 0;
+  
         const applyFallback = () => {
-          if (img.dataset.fallbackApplied === "1") return;
-          img.dataset.fallbackApplied = "1";
-          img.src = getFallbackImage(img.dataset.fallbackBrand, img.dataset.fallbackCategory);
+          if (stage === 0 && img.dataset.brandImage && img.dataset.brandImage !== img.getAttribute("src")) {
+            stage = 1;
+            img.dataset.fallbackApplied = "1";
+            img.src = img.dataset.brandImage;
+            return;
+          }
+          if (img.dataset.fallbackApplied === "svg") return;
+          img.dataset.fallbackApplied = "svg";
+          img.src = getFallbackImage(
+            img.dataset.fallbackBrand,
+            img.dataset.fallbackSub || img.dataset.fallbackCategory
+          );
         };
   
         img.addEventListener("error", applyFallback);
@@ -58,13 +75,18 @@ document.addEventListener("DOMContentLoaded", () => {
   
       function renderModalContent() {
         const variant = hasVariants ? product.variants[activeVariantIndex] : null;
+        const activeImage = hasVariants && variant.image ? variant.image : product.image;
+        const fallbackSub = hasVariants ? variant.name : product.categoryName;
   
         modalBody.innerHTML = `
           <div class="row g-4">
             <div class="col-md-5">
               <div class="product-modal-img-wrap rounded-4 overflow-hidden bg-light">
-                <img src="${product.image}" alt="${product.brand}" class="w-100 h-100"
-                     data-fallback-brand="${product.brand}" data-fallback-category="${product.categoryName}">
+                <img src="${activeImage}" alt="${product.brand}" class="w-100 h-100"
+                     data-fallback-brand="${product.brand}"
+                     data-fallback-sub="${fallbackSub}"
+                     data-fallback-category="${product.categoryName}"
+                     data-brand-image="${product.image}">
               </div>
             </div>
             <div class="col-md-7">
@@ -93,7 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
   
           ${hasVariants ? `
             <hr class="my-4">
-            <div class="small fw-semibold text-muted mb-2">Выберите линейку:</div>
+            <div class="small fw-semibold text-muted mb-2">Выберите линейку (фото и характеристики обновятся):</div>
             <div class="brand-switcher">
               ${product.variants.map((v, idx) => `
                 <button type="button" class="brand-switch-btn ${idx === activeVariantIndex ? "active" : ""}" data-index="${idx}">
@@ -128,41 +150,102 @@ document.addEventListener("DOMContentLoaded", () => {
       const searchInput = document.getElementById("catalogSearch");
       const clearBtn = document.getElementById("clearSearch");
       const emptyState = document.getElementById("emptyState");
+      const emptyStateTitle = document.getElementById("emptyStateTitle");
       const emptyStateText = document.getElementById("emptyStateText");
       const resetBtn = document.getElementById("resetFiltersBtn");
+      const otherHint = document.getElementById("otherCategoriesHint");
+      const otherButtons = document.getElementById("otherCategoriesButtons");
+      const globalBanner = document.getElementById("globalSearchBanner");
+      const backToCategoryBtn = document.getElementById("backToCategoryBtn");
   
       let currentCategory = "oil";
       let currentSearch = "";
+      let searchAllCategories = false;
   
       function updateClearButton() {
         if (!clearBtn) return;
         clearBtn.classList.toggle("d-none", currentSearch.trim().length === 0);
       }
   
+      function updateBanner() {
+        if (!globalBanner) return;
+        globalBanner.classList.toggle("d-none", !searchAllCategories);
+      }
+  
       function renderCatalog() {
         const query = currentSearch.trim().toLowerCase();
         const isSearching = query.length > 0;
   
-        const filtered = ALL_PRODUCTS_SAFE.filter((item) => {
-          const matchBrand =
-            !isSearching ||
-            item.brand.toLowerCase().includes(query) ||
-            (item.shortDesc && item.shortDesc.toLowerCase().includes(query));
+        const matchesQuery = (item) =>
+          !isSearching ||
+          item.brand.toLowerCase().includes(query) ||
+          (item.shortDesc && item.shortDesc.toLowerCase().includes(query));
   
-          // Если введён поиск — ищем по всем категориям; если поиск пуст — по выбранной вкладке
-          const matchCategory = isSearching ? true : item.category === currentCategory;
+        let filtered;
   
-          return matchBrand && matchCategory;
-        });
+        if (!isSearching) {
+          filtered = ALL_PRODUCTS_SAFE.filter((item) => item.category === currentCategory);
+        } else if (searchAllCategories) {
+          filtered = ALL_PRODUCTS_SAFE.filter(matchesQuery);
+        } else {
+          filtered = ALL_PRODUCTS_SAFE.filter(
+            (item) => item.category === currentCategory && matchesQuery(item)
+          );
+        }
+  
+        const globalMatches = isSearching ? ALL_PRODUCTS_SAFE.filter(matchesQuery) : [];
   
         if (filtered.length === 0) {
           grid.innerHTML = "";
           if (emptyState) emptyState.classList.remove("d-none");
-          if (emptyStateText) {
-            emptyStateText.textContent = isSearching
-              ? `По запросу «${currentSearch.trim()}» ничего не найдено. Проверьте написание или позвоните нам.`
-              : "Попробуйте выбрать другую категорию или позвоните нам — уточним наличие.";
+  
+          if (!isSearching) {
+            if (emptyStateTitle) emptyStateTitle.textContent = "В этом разделе пока пусто";
+            if (emptyStateText) emptyStateText.textContent = "Попробуйте выбрать другой раздел или позвоните нам.";
+            if (otherHint) otherHint.classList.add("d-none");
+          } else if (globalMatches.length > 0 && !searchAllCategories) {
+            const byCategory = {};
+            globalMatches.forEach((item) => {
+              byCategory[item.category] = (byCategory[item.category] || 0) + 1;
+            });
+  
+            if (emptyStateTitle) emptyStateTitle.textContent = "В этом разделе не найдено";
+            if (emptyStateText) {
+              emptyStateText.textContent =
+                `По запросу «${currentSearch.trim()}» в разделе «${CATEGORY_LABELS[currentCategory]}» ничего нет, но есть совпадения в других разделах.`;
+            }
+  
+            if (otherHint && otherButtons) {
+              otherHint.classList.remove("d-none");
+              otherButtons.innerHTML = Object.entries(byCategory)
+                .map(
+                  ([cat, count]) => `
+                  <button type="button" class="btn btn-sm btn-outline-brand" data-goto-cat="${cat}">
+                    ${CATEGORY_LABELS[cat] || cat} (${count})
+                  </button>`
+                )
+                .join("");
+  
+              otherButtons.querySelectorAll("[data-goto-cat]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                  currentCategory = btn.dataset.gotoCat;
+                  filterButtons.forEach((b) =>
+                    b.classList.toggle("active", b.dataset.category === currentCategory)
+                  );
+                  searchAllCategories = false;
+                  updateBanner();
+                  renderCatalog();
+                });
+              });
+            }
+          } else {
+            if (emptyStateTitle) emptyStateTitle.textContent = "Бренд не найден";
+            if (emptyStateText) {
+              emptyStateText.textContent = `По запросу «${currentSearch.trim()}» ничего не найдено. Проверьте написание или позвоните нам.`;
+            }
+            if (otherHint) otherHint.classList.add("d-none");
           }
+  
           if (typeof AOS !== "undefined") AOS.refresh();
           return;
         }
@@ -212,39 +295,29 @@ document.addEventListener("DOMContentLoaded", () => {
           filterButtons.forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
           currentCategory = btn.dataset.category;
-  
-          // Если был активен поиск — сбрасываем его при переключении вкладки
-          if (currentSearch.trim().length > 0) {
-            currentSearch = "";
-            if (searchInput) searchInput.value = "";
-            updateClearButton();
-          }
-  
+          searchAllCategories = false;
+          updateBanner();
           renderCatalog();
         });
       });
   
       if (searchInput) {
-        const handleSearch = () => {
+        searchInput.addEventListener("input", () => {
           currentSearch = searchInput.value;
+          searchAllCategories = false;
           updateClearButton();
+          updateBanner();
           renderCatalog();
-        };
-  
-        searchInput.addEventListener("input", handleSearch);
-        searchInput.addEventListener("keyup", (e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            handleSearch();
-          }
         });
       }
   
       if (clearBtn) {
         clearBtn.addEventListener("click", () => {
           currentSearch = "";
+          searchAllCategories = false;
           if (searchInput) searchInput.value = "";
           updateClearButton();
+          updateBanner();
           renderCatalog();
           if (searchInput) searchInput.focus();
         });
@@ -253,21 +326,32 @@ document.addEventListener("DOMContentLoaded", () => {
       if (resetBtn) {
         resetBtn.addEventListener("click", () => {
           currentSearch = "";
+          searchAllCategories = false;
           if (searchInput) searchInput.value = "";
           currentCategory = "oil";
-          filterButtons.forEach((b) => {
-            b.classList.toggle("active", b.dataset.category === "oil");
-          });
+          filterButtons.forEach((b) =>
+            b.classList.toggle("active", b.dataset.category === "oil")
+          );
           updateClearButton();
+          updateBanner();
+          renderCatalog();
+        });
+      }
+  
+      if (backToCategoryBtn) {
+        backToCategoryBtn.addEventListener("click", () => {
+          searchAllCategories = false;
+          updateBanner();
           renderCatalog();
         });
       }
   
       updateClearButton();
+      updateBanner();
       renderCatalog();
     }
   
-    // ====== ГЛАВНАЯ (index.html): горизонтальная лента хитов ======
+    // ====== ГЛАВНАЯ: горизонтальная лента хитов ======
     const slider = document.getElementById("popularSlider");
     if (slider && typeof POPULAR_BRANDS !== "undefined") {
       const popularItems = POPULAR_BRANDS

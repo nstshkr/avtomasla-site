@@ -1,4 +1,21 @@
-// ====== МАСЛА ======
+// Транслитерация для безопасных имён файлов
+const translitMap = {
+  а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z",
+  и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r",
+  с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh",
+  щ: "sch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya"
+};
+
+function slugifyBrand(str) {
+  return str
+    .toLowerCase()
+    .split("")
+    .map((ch) => (translitMap[ch] !== undefined ? translitMap[ch] : ch))
+    .join("")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 const BRAND_DATA = [
   {
     brand: "LUKOIL",
@@ -273,15 +290,26 @@ const DEFAULT_VARIANTS = [
   { name: "Минеральные масла", type: "Минеральное", viscosities: "15W-40, 20W-50", approvals: "API SL/CF", desc: "Минеральные моторные масла для автомобилей с большим пробегом." }
 ];
 
-const PRODUCTS = BRAND_DATA.map((item, index) => ({
-  id: index + 1,
-  category: "oil",
-  categoryName: "Моторные масла",
-  brand: item.brand,
-  image: `images/oil-${item.brand.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.jpg`,
-  shortDesc: item.shortDesc,
-  variants: item.variants && item.variants.length ? item.variants : DEFAULT_VARIANTS
-}));
+const PRODUCTS = BRAND_DATA.map((item, index) => {
+  const brandSlug = slugifyBrand(item.brand);
+  const baseBrandImage = `images/oil-${brandSlug}.jpg`;
+  const variantsSource = item.variants && item.variants.length ? item.variants : DEFAULT_VARIANTS;
+
+  const variants = variantsSource.map((v, vIdx) => ({
+    ...v,
+    image: v.image || `images/oil-${brandSlug}-${vIdx + 1}.jpg`
+  }));
+
+  return {
+    id: index + 1,
+    category: "oil",
+    categoryName: "Моторные масла",
+    brand: item.brand,
+    image: baseBrandImage,
+    shortDesc: item.shortDesc,
+    variants
+  };
+});
 
 const FILTER_BRANDS = [
   { id: 101, category: "filter", categoryName: "Фильтры", brand: "MANN", image: "images/filter-mann.jpg", shortDesc: "Фильтры MANN и качественные аналоги для ТО.", specs: "Типы: масляные, воздушные, салонные, топливные. Большой выбор типоразмеров." },
@@ -303,5 +331,4 @@ const MISC_BRANDS = [
 
 const ALL_PRODUCTS = [...PRODUCTS, ...FILTER_BRANDS, ...LIQUID_BRANDS, ...MISC_BRANDS];
 
-// Список брендов для ленты «Хиты продаж» на главной
 const POPULAR_BRANDS = ["LUKOIL", "ZIC", "TOYOTA", "Mobil", "Shell", "Castrol", "LIQUI MOLY", "MANN"];

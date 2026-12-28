@@ -11,7 +11,6 @@
   <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 
-  <!-- Резервные стили именно для панели поиска, чтобы не зависеть от кэша style.css -->
   <style>
     .catalog-toolbar {
       display: flex;
@@ -129,7 +128,7 @@
       </div>
 
       <!-- Категории + Поиск по бренду -->
-      <div class="catalog-toolbar mb-4">
+      <div class="catalog-toolbar mb-2">
         <div class="d-flex flex-wrap gap-2">
           <button class="category-filter-btn active" data-category="oil">Моторные масла</button>
           <button class="category-filter-btn" data-category="filter">Фильтры</button>
@@ -143,11 +142,22 @@
             type="text"
             id="catalogSearch"
             class="form-control catalog-search-input"
-            placeholder="Поиск по бренду (LUKOIL, ZIC, Shell...)"
+            placeholder="Поиск по бренду в этом разделе..."
             autocomplete="off"
           >
           <button type="button" id="clearSearch" class="catalog-search-clear d-none" aria-label="Очистить поиск">
             <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Плашка режима "поиск по всем разделам" -->
+      <div id="globalSearchBanner" class="d-none mb-3">
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill bg-white border small">
+          <i class="bi bi-globe2 text-brand-blue"></i>
+          <span>Поиск по всем разделам</span>
+          <button type="button" id="backToCategoryBtn" class="btn btn-sm btn-link p-0 text-decoration-none">
+            вернуться к категории
           </button>
         </div>
       </div>
@@ -158,10 +168,14 @@
       <!-- Пустое состояние -->
       <div id="emptyState" class="text-center py-5 d-none">
         <div class="empty-state-icon mb-3"><i class="bi bi-search"></i></div>
-        <h5 class="fw-bold">Бренд не найден</h5>
-        <p class="text-muted mb-3" id="emptyStateText">
-          Попробуйте изменить запрос или выбрать другую категорию. Также можно позвонить нам — уточним наличие.
-        </p>
+        <h5 class="fw-bold" id="emptyStateTitle">Бренд не найден</h5>
+        <p class="text-muted mb-3" id="emptyStateText"></p>
+
+        <div id="otherCategoriesHint" class="d-none mb-3">
+          <div class="small text-muted mb-2">Найдено в других разделах:</div>
+          <div id="otherCategoriesButtons" class="d-flex flex-wrap justify-content-center gap-2"></div>
+        </div>
+
         <button type="button" class="btn btn-outline-brand btn-sm" id="resetFiltersBtn">
           <i class="bi bi-arrow-counterclockwise me-1"></i> Сбросить поиск
         </button>
