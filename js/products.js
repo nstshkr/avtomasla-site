@@ -1,4 +1,4 @@
-// Транслитерация для безопасных имён файлов
+// Транслитерация для имён файлов
 const translitMap = {
   а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z",
   и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r",
@@ -15,6 +15,64 @@ function slugifyBrand(str) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+
+// Официальные домены брендов для получения реальных логотипов (Яндекс.Фавикон)
+const BRAND_DOMAINS = {
+  "LUKOIL": "lukoil.ru",
+  "GENERAL MOTORS": "gm.com",
+  "ZIC": "zic.co.kr",
+  "TOYOTA": "toyota.ru",
+  "SINTEC": "sintec-oil.ru",
+  "Hyundai-KIA": "kia.ru",
+  "NISSAN": "nissan.ru",
+  "S-Oil": "s-oil.com",
+  "FORD": "ford.ru",
+  "BMW": "bmw.ru",
+  "Mobil": "mobil.ru",
+  "Rosneft": "rosneft.ru",
+  "VAG": "volkswagen.ru",
+  "ELF": "totalenergies.ru",
+  "LIQUI MOLY": "liqui-moly.ru",
+  "Shell": "shell.ru",
+  "TotalEnergies": "totalenergies.ru",
+  "Gazpromneft": "gazprom-neft.ru",
+  "MERCEDES-BENZ": "mercedes-benz.ru",
+  "Castrol": "castrol.ru",
+  "MITSUBISHI": "mitsubishi-motors.ru",
+  "FUCHS": "fuchs.com",
+  "IDEMITSU": "idemitsu.com",
+  "MAZDA": "mazda.ru",
+  "SRS": "srs-oil.ru",
+  "ARAL": "aral.com",
+  "NOMAD LUBRICANTS": "nomad-lubricants.com",
+  "Motorex": "motorex.com",
+  "MANNOL": "mannol.com",
+  "PENTOLUB": "pentolub.ru",
+  "TAIF Lubricants": "taif-lubricants.ru",
+  "EUROREPAR": "eurorepar.com",
+  "Pentosin": "pentosin.com",
+  "TATNEFT": "tatneft.ru",
+  "NOVONOL": "novonol.ru",
+  "Everest": "everest-oil.ru",
+  "Swag": "swag.ru",
+  "UNIL": "unil-oil.ru",
+  "BP": "bp.com",
+  "SUBARU": "subaru.ru",
+  "Хадо": "xado.ru",
+  "FQ": "fq-oil.ru",
+  "Taneco": "taneco.ru",
+  // Фильтры
+  "MANN": "mann-filter.ru",
+  "Bosch": "bosch.ru",
+  "Filtron": "filtron.eu",
+  "Mahle": "mahle.com",
+  // Жидкости и автотовары
+  "Антифризы": "coolstream.ru",
+  "Тормозные жидкости": "rosdot.ru",
+  "Смазки": "lukoil.ru",
+  "Автохимия": "lavr.ru",
+  "Щётки и аксессуары": "bosch.ru"
+};
 
 const BRAND_DATA = [
   {
@@ -292,12 +350,12 @@ const DEFAULT_VARIANTS = [
 
 const PRODUCTS = BRAND_DATA.map((item, index) => {
   const brandSlug = slugifyBrand(item.brand);
-  const baseBrandImage = `images/oil-${brandSlug}.jpg`;
   const variantsSource = item.variants && item.variants.length ? item.variants : DEFAULT_VARIANTS;
 
   const variants = variantsSource.map((v, vIdx) => ({
     ...v,
-    image: v.image || `images/oil-${brandSlug}-${vIdx + 1}.jpg`
+    // Отдельное фото линейки внутри карточки товара
+    image: v.image || `images/oils/oil-${brandSlug}-${vIdx + 1}.jpg`
   }));
 
   return {
@@ -305,28 +363,29 @@ const PRODUCTS = BRAND_DATA.map((item, index) => {
     category: "oil",
     categoryName: "Моторные масла",
     brand: item.brand,
-    image: baseBrandImage,
+    brandImage: item.brandImage || "", // при желании можно указать локальный логотип: "images/brands/lukoil.jpg"
+    image: `images/oils/oil-${brandSlug}-1.jpg`,
     shortDesc: item.shortDesc,
     variants
   };
 });
 
 const FILTER_BRANDS = [
-  { id: 101, category: "filter", categoryName: "Фильтры", brand: "MANN", image: "images/filter-mann.jpg", shortDesc: "Фильтры MANN и качественные аналоги для ТО.", specs: "Типы: масляные, воздушные, салонные, топливные. Большой выбор типоразмеров." },
-  { id: 102, category: "filter", categoryName: "Фильтры", brand: "Bosch", image: "images/filter-bosch.jpg", shortDesc: "Фильтры Bosch для планового технического обслуживания.", specs: "Типы: масляные, воздушные, салонные. Широкий выбор размеров." },
-  { id: 103, category: "filter", categoryName: "Фильтры", brand: "Filtron", image: "images/filter-filtron.jpg", shortDesc: "Фильтры Filtron для технического обслуживания.", specs: "Типы: масляные, воздушные, салонные, топливные." },
-  { id: 104, category: "filter", categoryName: "Фильтры", brand: "Mahle", image: "images/filter-mahle.jpg", shortDesc: "Фильтры Mahle премиального качества.", specs: "Типы: масляные, воздушные, салонные." }
+  { id: 101, category: "filter", categoryName: "Фильтры", brand: "MANN", image: "images/oils/filter-mann-1.jpg", shortDesc: "Фильтры MANN и качественные аналоги для ТО.", specs: "Типы: масляные, воздушные, салонные, топливные. Большой выбор типоразмеров." },
+  { id: 102, category: "filter", categoryName: "Фильтры", brand: "Bosch", image: "images/oils/filter-bosch-1.jpg", shortDesc: "Фильтры Bosch для планового технического обслуживания.", specs: "Типы: масляные, воздушные, салонные. Широкий выбор размеров." },
+  { id: 103, category: "filter", categoryName: "Фильтры", brand: "Filtron", image: "images/oils/filter-filtron-1.jpg", shortDesc: "Фильтры Filtron для технического обслуживания.", specs: "Типы: масляные, воздушные, салонные, топливные." },
+  { id: 104, category: "filter", categoryName: "Фильтры", brand: "Mahle", image: "images/oils/filter-mahle-1.jpg", shortDesc: "Фильтры Mahle премиального качества.", specs: "Типы: масляные, воздушные, салонные." }
 ];
 
 const LIQUID_BRANDS = [
-  { id: 201, category: "liquid", categoryName: "Жидкости и смазки", brand: "Антифризы", image: "images/liquid-antifreeze.jpg", shortDesc: "Охлаждающие жидкости для системы охлаждения двигателя.", specs: "Классы: G11, G12, G12+ (зелёные, синие, красные/розовые). Фасовка: 1 л, 5 л." },
-  { id: 202, category: "liquid", categoryName: "Жидкости и смазки", brand: "Тормозные жидкости", image: "images/liquid-brake.jpg", shortDesc: "Тормозные жидкости для легковых автомобилей.", specs: "Классы: DOT-4 и другие. Фасовка: 0,5 л, 1 л." },
-  { id: 203, category: "liquid", categoryName: "Жидкости и смазки", brand: "Смазки", image: "images/liquid-grease.jpg", shortDesc: "Пластичные смазки и средства для обслуживания узлов.", specs: "Виды: литиевые, силиконовые, универсальные. Фасовка: тубы, банки, аэрозоли." }
+  { id: 201, category: "liquid", categoryName: "Жидкости и смазки", brand: "Антифризы", image: "images/oils/liquid-antifreeze-1.jpg", shortDesc: "Охлаждающие жидкости для системы охлаждения двигателя.", specs: "Классы: G11, G12, G12+ (зелёные, синие, красные/розовые). Фасовка: 1 л, 5 л." },
+  { id: 202, category: "liquid", categoryName: "Жидкости и смазки", brand: "Тормозные жидкости", image: "images/oils/liquid-brake-1.jpg", shortDesc: "Тормозные жидкости для легковых автомобилей.", specs: "Классы: DOT-4 и другие. Фасовка: 0,5 л, 1 л." },
+  { id: 203, category: "liquid", categoryName: "Жидкости и смазки", brand: "Смазки", image: "images/oils/liquid-grease-1.jpg", shortDesc: "Пластичные смазки и средства для обслуживания узлов.", specs: "Виды: литиевые, силиконовые, универсальные. Фасовка: тубы, банки, аэрозоли." }
 ];
 
 const MISC_BRANDS = [
-  { id: 301, category: "misc", categoryName: "Автотовары и аксессуары", brand: "Автохимия", image: "images/misc-chem.jpg", shortDesc: "Очистители, присадки и средства для ухода за автомобилем.", specs: "Категории: очистители, присадки, средства для салона и кузова." },
-  { id: 302, category: "misc", categoryName: "Автотовары и аксессуары", brand: "Щётки и аксессуары", image: "images/misc-accessories.jpg", shortDesc: "Аксессуары для повседневной эксплуатации автомобиля.", specs: "Щётки стеклоочистителя разных размеров, крепёж, расходные элементы." }
+  { id: 301, category: "misc", categoryName: "Автотовары и аксессуары", brand: "Автохимия", image: "images/oils/misc-chem-1.jpg", shortDesc: "Очистители, присадки и средства для ухода за автомобилем.", specs: "Категории: очистители, присадки, средства для салона и кузова." },
+  { id: 302, category: "misc", categoryName: "Автотовары и аксессуары", brand: "Щётки и аксессуары", image: "images/oils/misc-accessories-1.jpg", shortDesc: "Аксессуары для повседневной эксплуатации автомобиля.", specs: "Щётки стеклоочистителя разных размеров, крепёж, расходные элементы." }
 ];
 
 const ALL_PRODUCTS = [...PRODUCTS, ...FILTER_BRANDS, ...LIQUID_BRANDS, ...MISC_BRANDS];

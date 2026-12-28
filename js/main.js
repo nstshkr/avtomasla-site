@@ -28,7 +28,6 @@ document.addEventListener("DOMContentLoaded", () => {
       bootstrapModal = new bootstrap.Modal(modalElement);
     }
   
-    // Безопасный SVG-текст
     function escapeSvgText(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -37,103 +36,122 @@ document.addEventListener("DOMContentLoaded", () => {
         .replace(/"/g, "&quot;");
     }
   
-    // Генерация красивой обложки с названием бренда (для каталога, слайдера и фолбэка)
-    function getBrandPlaceholder(brand, subtitle, categoryKey) {
+    // Получаем официальный логотип бренда
+    function getBrandLogoUrl(item) {
+      if (item.brandImage) return item.brandImage;
+  
+      if (typeof BRAND_DOMAINS !== "undefined" && BRAND_DOMAINS[item.brand]) {
+        return `https://favicon.yandex.net/favicon/v2/${BRAND_DOMAINS[item.brand]}?size=120`;
+      }
+      return "";
+    }
+  
+    // Простой аккуратный текстовый фолбэк, если логотип бренда вдруг не загрузился
+    function getTextFallbackLogo(brand, subtitle) {
       const safeBrand = escapeSvgText(brand);
       const safeSub = escapeSvgText(subtitle || "");
-  
-      // Подбираем размер шрифта, чтобы длинные названия влезали
-      let brandFontSize = 32;
-      if (brand.length > 16) brandFontSize = 22;
-      else if (brand.length > 11) brandFontSize = 26;
-  
-      // Иконка по категории
-      let iconMarkup = "";
-      if (categoryKey === "filter") {
-        // Иконка фильтра (цилиндр с рёбрами)
-        iconMarkup = `
-          <rect x="262" y="62" width="76" height="22" rx="6" fill="#0f3d91"/>
-          <rect x="268" y="88" width="64" height="72" rx="8" fill="#ffffff" stroke="#0f3d91" stroke-width="6"/>
-          <line x1="280" y1="102" x2="320" y2="102" stroke="#0f3d91" stroke-width="4" stroke-linecap="round"/>
-          <line x1="280" y1="116" x2="320" y2="116" stroke="#0f3d91" stroke-width="4" stroke-linecap="round"/>
-          <line x1="280" y1="130" x2="320" y2="130" stroke="#0f3d91" stroke-width="4" stroke-linecap="round"/>
-          <line x1="280" y1="144" x2="320" y2="144" stroke="#0f3d91" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="330" cy="84" r="7" fill="#e1251b"/>
-        `;
-      } else if (categoryKey === "liquid") {
-        // Иконка капли / жидкости
-        iconMarkup = `
-          <path d="M300 55 C300 55 255 112 255 142 C255 167 275 187 300 187 C325 187 345 167 345 142 C345 112 300 55 300 55 Z"
-                fill="#0f3d91"/>
-          <path d="M282 142 C282 156 290 166 300 170" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none"/>
-          <circle cx="332" cy="80" r="7" fill="#e1251b"/>
-        `;
-      } else if (categoryKey === "misc") {
-        // Иконка щётки/аксессуаров
-        iconMarkup = `
-          <rect x="248" y="70" width="104" height="18" rx="6" fill="#0f3d91"/>
-          <rect x="256" y="94" width="88" height="76" rx="8" fill="#ffffff" stroke="#0f3d91" stroke-width="6"/>
-          <path d="M276 110 L324 110 M276 126 L324 126 M276 142 L310 142" stroke="#0f3d91" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="330" cy="84" r="7" fill="#e1251b"/>
-        `;
-      } else {
-        // Моторное масло — канистра
-        iconMarkup = `
-          <path d="M276 66 L312 66 L312 80 L326 92 L326 164 C326 170 321 175 315 175 L265 175 C259 175 254 170 254 164 L254 104 C254 98 258 93 264 92 L276 80 Z"
-                fill="#0f3d91"/>
-          <rect x="282" y="55" width="26" height="11" rx="4" fill="#0f3d91"/>
-          <path d="M270 108 L286 96 L302 108 L302 128 L270 128 Z" fill="#ffffff" opacity="0.92"/>
-          <circle cx="290" cy="114" r="7" fill="#0f3d91"/>
-          <line x1="270" y1="142" x2="308" y2="142" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
-          <line x1="270" y1="154" x2="298" y2="154" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="318" cy="146" r="7" fill="#e1251b"/>
-        `;
-      }
+      const fontSize = brand.length > 16 ? 22 : brand.length > 11 ? 26 : 30;
   
       const svg = `
         <svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
-          <defs>
-            <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#eef3fc"/>
-              <stop offset="100%" stop-color="#dce7fa"/>
-            </linearGradient>
-          </defs>
-          <rect width="600" height="400" fill="url(#bgGrad)"/>
-          <circle cx="520" cy="70" r="110" fill="#ffffff" opacity="0.45"/>
-          <circle cx="80" cy="340" r="90" fill="#ffffff" opacity="0.35"/>
-          <rect x="36" y="36" width="528" height="328" rx="26" fill="#ffffff" stroke="#d6e2f5" stroke-width="2"/>
-  
-          ${iconMarkup}
-  
-          <text x="300" y="248" text-anchor="middle"
+          <rect width="600" height="400" fill="#ffffff"/>
+          <rect x="30" y="30" width="540" height="340" rx="22" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+          <text x="300" y="205" text-anchor="middle"
                 font-family="Arial, sans-serif" font-weight="800"
-                font-size="${brandFontSize}" fill="#0f3d91">${safeBrand}</text>
-  
-          <text x="300" y="284" text-anchor="middle"
+                font-size="${fontSize}" fill="#0f3d91">${safeBrand}</text>
+          <text x="300" y="245" text-anchor="middle"
                 font-family="Arial, sans-serif" font-weight="600"
                 font-size="16" fill="#64748b">${safeSub}</text>
-  
-          <text x="300" y="332" text-anchor="middle"
-                font-family="Arial, sans-serif" font-weight="600"
-                font-size="13" fill="#94a3b8" letter-spacing="0.08em">НАЛИЧИЕ УТОЧНЯЙТЕ ПО ТЕЛЕФОНУ</text>
         </svg>
       `;
-  
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
   
-    // Фолбэк для фото внутри модального окна
-    function attachModalImageFallback(container, brand, variantName, categoryKey) {
+    // Навешиваем умную подмену: сначала официальный логотип бренда, при ошибке — текстовая карточка
+    function attachBrandLogoFallback(container) {
+      container.querySelectorAll("img[data-brand-logo]").forEach((img) => {
+        const logoUrl = img.dataset.brandLogo;
+        const textFallback = getTextFallbackLogo(img.dataset.fallbackBrand, img.dataset.fallbackSub);
+  
+        const applyFallback = () => {
+          if (img.dataset.fallbackStage === "1") {
+            if (img.dataset.fallbackStage === "1" && img.dataset.svgApplied === "1") return;
+            img.dataset.fallbackStage = "2";
+            img.dataset.svgApplied = "1";
+            img.src = textFallback;
+            return;
+          }
+  
+          if (logoUrl && img.src !== logoUrl) {
+            img.dataset.fallbackStage = "1";
+            img.src = logoUrl;
+            return;
+          }
+  
+          img.dataset.fallbackStage = "2";
+          img.dataset.svgApplied = "1";
+          img.src = textFallback;
+        };
+  
+        img.addEventListener("error", applyFallback);
+  
+        // Если логотип слишком мелкий (например, битый favicon 16x16/заглушка) — меняем на текстовый
+        img.addEventListener("load", () => {
+          if (img.dataset.fallbackStage === "1" && img.naturalWidth > 0 && img.naturalWidth < 24) {
+            img.dataset.fallbackStage = "2";
+            img.dataset.svgApplied = "1";
+            img.src = textFallback;
+          }
+        });
+  
+        if (img.complete) {
+          if (img.naturalWidth === 0) applyFallback();
+          else if (img.naturalWidth < 24 && img.dataset.fallbackStage !== "1" && logoUrl) {
+            img.dataset.fallbackStage = "1";
+            img.src = logoUrl;
+          }
+        }
+      });
+    }
+  
+    // Фото внутри карточки товара: сначала конкретное фото масла, потом логотип бренда, потом текст
+    function attachModalPhotoFallback(container, brand, variantName, brandLogoUrl) {
       const img = container.querySelector("img.product-modal-photo");
       if (!img) return;
   
+      const logoFallback =
+        brandLogoUrl ||
+        (typeof BRAND_DOMAINS !== "undefined" && BRAND_DOMAINS[brand]
+          ? `https://favicon.yandex.net/favicon/v2/${BRAND_DOMAINS[brand]}?size=120`
+          : "");
+      const textFallback = getTextFallbackLogo(brand, variantName);
+  
+      let stage = 0;
       const applyFallback = () => {
-        if (img.dataset.fallbackApplied === "1") return;
-        img.dataset.fallbackApplied = "1";
-        img.src = getBrandPlaceholder(brand, variantName, categoryKey);
+        if (stage === 0 && logoFallback) {
+          stage = 1;
+          img.src = logoFallback;
+          return;
+        }
+        if (stage === 1) {
+          stage = 2;
+          img.src = textFallback;
+          return;
+        }
+        if (stage === 2) {
+          img.src = textFallback;
+        }
       };
   
       img.addEventListener("error", applyFallback);
+  
+      img.addEventListener("load", () => {
+        if (stage === 1 && img.naturalWidth > 0 && img.naturalWidth < 24) {
+          stage = 2;
+          img.src = textFallback;
+        }
+      });
+  
       if (img.complete && img.naturalWidth === 0) applyFallback();
     }
   
@@ -142,25 +160,22 @@ document.addEventListener("DOMContentLoaded", () => {
   
       const hasVariants = Array.isArray(product.variants) && product.variants.length > 0;
       let activeVariantIndex = 0;
+      const brandLogoUrl = getBrandLogoUrl(product);
   
       function renderModalContent() {
         const variant = hasVariants ? product.variants[activeVariantIndex] : null;
-        const activeImage =
+        const activePhoto =
           hasVariants && variant && variant.image
             ? variant.image
-            : getBrandPlaceholder(
-                product.brand,
-                product.categoryName,
-                product.category
-              );
+            : product.image;
   
         const fallbackSub = hasVariants && variant ? variant.name : product.categoryName;
   
         modalBody.innerHTML = `
           <div class="row g-4">
             <div class="col-md-5">
-              <div class="product-modal-img-wrap rounded-4 overflow-hidden bg-light">
-                <img src="${activeImage}" alt="${product.brand}" class="w-100 h-100 product-modal-photo">
+              <div class="product-modal-img-wrap rounded-4 overflow-hidden">
+                <img src="${activePhoto}" alt="${product.brand}" class="product-modal-photo">
               </div>
             </div>
             <div class="col-md-7">
@@ -201,7 +216,7 @@ document.addEventListener("DOMContentLoaded", () => {
           ` : ""}
         `;
   
-        attachModalImageFallback(modalBody, product.brand, fallbackSub, product.category);
+        attachModalPhotoFallback(modalBody, product.brand, fallbackSub, brandLogoUrl);
   
         if (hasVariants) {
           modalBody.querySelectorAll(".brand-switch-btn").forEach((btn) => {
@@ -310,12 +325,18 @@ document.addEventListener("DOMContentLoaded", () => {
   
         grid.innerHTML = filtered
           .map((item) => {
-            const cover = getBrandPlaceholder(item.brand, item.categoryName, item.category);
+            const logoUrl = getBrandLogoUrl(item) || getTextFallbackLogo(item.brand, item.categoryName);
             return `
               <div class="col-12 col-sm-6 col-lg-4" data-aos="fade-up">
                 <div class="product-card h-100 d-flex flex-column" data-product-id="${item.id}">
                   <div class="product-img-wrap">
-                    <img src="${cover}" alt="${item.brand}" class="product-img" loading="lazy">
+                    <img src="${logoUrl}"
+                         alt="${item.brand}"
+                         class="brand-logo-img"
+                         loading="lazy"
+                         data-brand-logo="${getBrandLogoUrl(item)}"
+                         data-fallback-brand="${item.brand}"
+                         data-fallback-sub="${item.categoryName}">
                     <span class="product-badge">${item.categoryName}</span>
                   </div>
                   <div class="p-3 d-flex flex-column flex-grow-1">
@@ -330,6 +351,8 @@ document.addEventListener("DOMContentLoaded", () => {
               </div>`;
           })
           .join("");
+  
+        attachBrandLogoFallback(grid);
   
         grid.querySelectorAll(".product-card").forEach((card) => {
           card.addEventListener("click", () => {
@@ -397,12 +420,18 @@ document.addEventListener("DOMContentLoaded", () => {
   
       slider.innerHTML = popularItems
         .map((item) => {
-          const cover = getBrandPlaceholder(item.brand, item.categoryName, item.category);
+          const logoUrl = getBrandLogoUrl(item) || getTextFallbackLogo(item.brand, item.categoryName);
           return `
             <div class="popular-slide">
               <div class="product-card h-100 d-flex flex-column" data-product-id="${item.id}">
                 <div class="product-img-wrap">
-                  <img src="${cover}" alt="${item.brand}" class="product-img" loading="lazy">
+                  <img src="${logoUrl}"
+                       alt="${item.brand}"
+                       class="brand-logo-img"
+                       loading="lazy"
+                       data-brand-logo="${getBrandLogoUrl(item)}"
+                       data-fallback-brand="${item.brand}"
+                       data-fallback-sub="${item.categoryName}">
                   <span class="product-badge">${item.categoryName}</span>
                 </div>
                 <div class="p-3 d-flex flex-column flex-grow-1">
@@ -417,6 +446,8 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>`;
         })
         .join("");
+  
+      attachBrandLogoFallback(slider);
   
       slider.querySelectorAll(".product-card").forEach((card) => {
         card.addEventListener("click", () => {
