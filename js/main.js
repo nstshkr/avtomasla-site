@@ -28,43 +28,113 @@ document.addEventListener("DOMContentLoaded", () => {
       bootstrapModal = new bootstrap.Modal(modalElement);
     }
   
-    function getFallbackImage(brand, subtitle) {
+    // Безопасный SVG-текст
+    function escapeSvgText(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  
+    // Генерация красивой обложки с названием бренда (для каталога, слайдера и фолбэка)
+    function getBrandPlaceholder(brand, subtitle, categoryKey) {
+      const safeBrand = escapeSvgText(brand);
+      const safeSub = escapeSvgText(subtitle || "");
+  
+      // Подбираем размер шрифта, чтобы длинные названия влезали
+      let brandFontSize = 32;
+      if (brand.length > 16) brandFontSize = 22;
+      else if (brand.length > 11) brandFontSize = 26;
+  
+      // Иконка по категории
+      let iconMarkup = "";
+      if (categoryKey === "filter") {
+        // Иконка фильтра (цилиндр с рёбрами)
+        iconMarkup = `
+          <rect x="262" y="62" width="76" height="22" rx="6" fill="#0f3d91"/>
+          <rect x="268" y="88" width="64" height="72" rx="8" fill="#ffffff" stroke="#0f3d91" stroke-width="6"/>
+          <line x1="280" y1="102" x2="320" y2="102" stroke="#0f3d91" stroke-width="4" stroke-linecap="round"/>
+          <line x1="280" y1="116" x2="320" y2="116" stroke="#0f3d91" stroke-width="4" stroke-linecap="round"/>
+          <line x1="280" y1="130" x2="320" y2="130" stroke="#0f3d91" stroke-width="4" stroke-linecap="round"/>
+          <line x1="280" y1="144" x2="320" y2="144" stroke="#0f3d91" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="330" cy="84" r="7" fill="#e1251b"/>
+        `;
+      } else if (categoryKey === "liquid") {
+        // Иконка капли / жидкости
+        iconMarkup = `
+          <path d="M300 55 C300 55 255 112 255 142 C255 167 275 187 300 187 C325 187 345 167 345 142 C345 112 300 55 300 55 Z"
+                fill="#0f3d91"/>
+          <path d="M282 142 C282 156 290 166 300 170" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <circle cx="332" cy="80" r="7" fill="#e1251b"/>
+        `;
+      } else if (categoryKey === "misc") {
+        // Иконка щётки/аксессуаров
+        iconMarkup = `
+          <rect x="248" y="70" width="104" height="18" rx="6" fill="#0f3d91"/>
+          <rect x="256" y="94" width="88" height="76" rx="8" fill="#ffffff" stroke="#0f3d91" stroke-width="6"/>
+          <path d="M276 110 L324 110 M276 126 L324 126 M276 142 L310 142" stroke="#0f3d91" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="330" cy="84" r="7" fill="#e1251b"/>
+        `;
+      } else {
+        // Моторное масло — канистра
+        iconMarkup = `
+          <path d="M276 66 L312 66 L312 80 L326 92 L326 164 C326 170 321 175 315 175 L265 175 C259 175 254 170 254 164 L254 104 C254 98 258 93 264 92 L276 80 Z"
+                fill="#0f3d91"/>
+          <rect x="282" y="55" width="26" height="11" rx="4" fill="#0f3d91"/>
+          <path d="M270 108 L286 96 L302 108 L302 128 L270 128 Z" fill="#ffffff" opacity="0.92"/>
+          <circle cx="290" cy="114" r="7" fill="#0f3d91"/>
+          <line x1="270" y1="142" x2="308" y2="142" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+          <line x1="270" y1="154" x2="298" y2="154" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="318" cy="146" r="7" fill="#e1251b"/>
+        `;
+      }
+  
       const svg = `
         <svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
-          <rect width="600" height="400" fill="#eaf0fb"/>
-          <rect x="40" y="40" width="520" height="320" rx="24" fill="#ffffff" stroke="#d9e2ec" stroke-width="2"/>
-          <circle cx="300" cy="140" r="44" fill="#0f3d91"/>
-          <path d="M280 135h40M280 150h28" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-          <circle cx="328" cy="158" r="6" fill="#e1251b"/>
-          <text x="300" y="225" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="800" fill="#0f3d91">${brand}</text>
-          <text x="300" y="260" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#64748b">${subtitle || ""}</text>
+          <defs>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#eef3fc"/>
+              <stop offset="100%" stop-color="#dce7fa"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="400" fill="url(#bgGrad)"/>
+          <circle cx="520" cy="70" r="110" fill="#ffffff" opacity="0.45"/>
+          <circle cx="80" cy="340" r="90" fill="#ffffff" opacity="0.35"/>
+          <rect x="36" y="36" width="528" height="328" rx="26" fill="#ffffff" stroke="#d6e2f5" stroke-width="2"/>
+  
+          ${iconMarkup}
+  
+          <text x="300" y="248" text-anchor="middle"
+                font-family="Arial, sans-serif" font-weight="800"
+                font-size="${brandFontSize}" fill="#0f3d91">${safeBrand}</text>
+  
+          <text x="300" y="284" text-anchor="middle"
+                font-family="Arial, sans-serif" font-weight="600"
+                font-size="16" fill="#64748b">${safeSub}</text>
+  
+          <text x="300" y="332" text-anchor="middle"
+                font-family="Arial, sans-serif" font-weight="600"
+                font-size="13" fill="#94a3b8" letter-spacing="0.08em">НАЛИЧИЕ УТОЧНЯЙТЕ ПО ТЕЛЕФОНУ</text>
         </svg>
       `;
+  
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
   
-    function attachImageFallbacks(container) {
-      container.querySelectorAll("img[data-fallback-brand]").forEach((img) => {
-        let stage = 0;
+    // Фолбэк для фото внутри модального окна
+    function attachModalImageFallback(container, brand, variantName, categoryKey) {
+      const img = container.querySelector("img.product-modal-photo");
+      if (!img) return;
   
-        const applyFallback = () => {
-          if (stage === 0 && img.dataset.brandImage && img.dataset.brandImage !== img.getAttribute("src")) {
-            stage = 1;
-            img.dataset.fallbackApplied = "1";
-            img.src = img.dataset.brandImage;
-            return;
-          }
-          if (img.dataset.fallbackApplied === "svg") return;
-          img.dataset.fallbackApplied = "svg";
-          img.src = getFallbackImage(
-            img.dataset.fallbackBrand,
-            img.dataset.fallbackSub || img.dataset.fallbackCategory
-          );
-        };
+      const applyFallback = () => {
+        if (img.dataset.fallbackApplied === "1") return;
+        img.dataset.fallbackApplied = "1";
+        img.src = getBrandPlaceholder(brand, variantName, categoryKey);
+      };
   
-        img.addEventListener("error", applyFallback);
-        if (img.complete && img.naturalWidth === 0) applyFallback();
-      });
+      img.addEventListener("error", applyFallback);
+      if (img.complete && img.naturalWidth === 0) applyFallback();
     }
   
     function openProductModal(product) {
@@ -75,18 +145,22 @@ document.addEventListener("DOMContentLoaded", () => {
   
       function renderModalContent() {
         const variant = hasVariants ? product.variants[activeVariantIndex] : null;
-        const activeImage = hasVariants && variant.image ? variant.image : product.image;
-        const fallbackSub = hasVariants ? variant.name : product.categoryName;
+        const activeImage =
+          hasVariants && variant && variant.image
+            ? variant.image
+            : getBrandPlaceholder(
+                product.brand,
+                product.categoryName,
+                product.category
+              );
+  
+        const fallbackSub = hasVariants && variant ? variant.name : product.categoryName;
   
         modalBody.innerHTML = `
           <div class="row g-4">
             <div class="col-md-5">
               <div class="product-modal-img-wrap rounded-4 overflow-hidden bg-light">
-                <img src="${activeImage}" alt="${product.brand}" class="w-100 h-100"
-                     data-fallback-brand="${product.brand}"
-                     data-fallback-sub="${fallbackSub}"
-                     data-fallback-category="${product.categoryName}"
-                     data-brand-image="${product.image}">
+                <img src="${activeImage}" alt="${product.brand}" class="w-100 h-100 product-modal-photo">
               </div>
             </div>
             <div class="col-md-7">
@@ -127,7 +201,7 @@ document.addEventListener("DOMContentLoaded", () => {
           ` : ""}
         `;
   
-        attachImageFallbacks(modalBody);
+        attachModalImageFallback(modalBody, product.brand, fallbackSub, product.category);
   
         if (hasVariants) {
           modalBody.querySelectorAll(".brand-switch-btn").forEach((btn) => {
@@ -155,21 +229,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const resetBtn = document.getElementById("resetFiltersBtn");
       const otherHint = document.getElementById("otherCategoriesHint");
       const otherButtons = document.getElementById("otherCategoriesButtons");
-      const globalBanner = document.getElementById("globalSearchBanner");
-      const backToCategoryBtn = document.getElementById("backToCategoryBtn");
   
       let currentCategory = "oil";
       let currentSearch = "";
-      let searchAllCategories = false;
   
       function updateClearButton() {
         if (!clearBtn) return;
         clearBtn.classList.toggle("d-none", currentSearch.trim().length === 0);
-      }
-  
-      function updateBanner() {
-        if (!globalBanner) return;
-        globalBanner.classList.toggle("d-none", !searchAllCategories);
       }
   
       function renderCatalog() {
@@ -181,17 +247,9 @@ document.addEventListener("DOMContentLoaded", () => {
           item.brand.toLowerCase().includes(query) ||
           (item.shortDesc && item.shortDesc.toLowerCase().includes(query));
   
-        let filtered;
-  
-        if (!isSearching) {
-          filtered = ALL_PRODUCTS_SAFE.filter((item) => item.category === currentCategory);
-        } else if (searchAllCategories) {
-          filtered = ALL_PRODUCTS_SAFE.filter(matchesQuery);
-        } else {
-          filtered = ALL_PRODUCTS_SAFE.filter(
-            (item) => item.category === currentCategory && matchesQuery(item)
-          );
-        }
+        const filtered = ALL_PRODUCTS_SAFE.filter(
+          (item) => item.category === currentCategory && matchesQuery(item)
+        );
   
         const globalMatches = isSearching ? ALL_PRODUCTS_SAFE.filter(matchesQuery) : [];
   
@@ -203,7 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (emptyStateTitle) emptyStateTitle.textContent = "В этом разделе пока пусто";
             if (emptyStateText) emptyStateText.textContent = "Попробуйте выбрать другой раздел или позвоните нам.";
             if (otherHint) otherHint.classList.add("d-none");
-          } else if (globalMatches.length > 0 && !searchAllCategories) {
+          } else if (globalMatches.length > 0) {
             const byCategory = {};
             globalMatches.forEach((item) => {
               byCategory[item.category] = (byCategory[item.category] || 0) + 1;
@@ -232,8 +290,6 @@ document.addEventListener("DOMContentLoaded", () => {
                   filterButtons.forEach((b) =>
                     b.classList.toggle("active", b.dataset.category === currentCategory)
                   );
-                  searchAllCategories = false;
-                  updateBanner();
                   renderCatalog();
                 });
               });
@@ -253,29 +309,27 @@ document.addEventListener("DOMContentLoaded", () => {
         if (emptyState) emptyState.classList.add("d-none");
   
         grid.innerHTML = filtered
-          .map(
-            (item) => `
-          <div class="col-12 col-sm-6 col-lg-4" data-aos="fade-up">
-            <div class="product-card h-100 d-flex flex-column" data-product-id="${item.id}">
-              <div class="product-img-wrap">
-                <img src="${item.image}" alt="${item.brand}" class="product-img" loading="lazy"
-                     data-fallback-brand="${item.brand}" data-fallback-category="${item.categoryName}">
-                <span class="product-badge">${item.categoryName}</span>
-              </div>
-              <div class="p-3 d-flex flex-column flex-grow-1">
-                <h5 class="product-title mb-2">${item.brand}</h5>
-                <p class="product-specs mb-3">${item.shortDesc}</p>
-                <div class="mt-auto d-flex align-items-center justify-content-between pt-2 border-top">
-                  <span class="stock-label"><i class="bi bi-check-circle-fill me-1"></i>Уточняйте наличие</span>
-                  <span class="btn btn-sm btn-outline-brand">Подробнее</span>
+          .map((item) => {
+            const cover = getBrandPlaceholder(item.brand, item.categoryName, item.category);
+            return `
+              <div class="col-12 col-sm-6 col-lg-4" data-aos="fade-up">
+                <div class="product-card h-100 d-flex flex-column" data-product-id="${item.id}">
+                  <div class="product-img-wrap">
+                    <img src="${cover}" alt="${item.brand}" class="product-img" loading="lazy">
+                    <span class="product-badge">${item.categoryName}</span>
+                  </div>
+                  <div class="p-3 d-flex flex-column flex-grow-1">
+                    <h5 class="product-title mb-2">${item.brand}</h5>
+                    <p class="product-specs mb-3">${item.shortDesc}</p>
+                    <div class="mt-auto d-flex align-items-center justify-content-between pt-2 border-top">
+                      <span class="stock-label"><i class="bi bi-check-circle-fill me-1"></i>Уточняйте наличие</span>
+                      <span class="btn btn-sm btn-outline-brand">Подробнее</span>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-          </div>`
-          )
+              </div>`;
+          })
           .join("");
-  
-        attachImageFallbacks(grid);
   
         grid.querySelectorAll(".product-card").forEach((card) => {
           card.addEventListener("click", () => {
@@ -295,8 +349,6 @@ document.addEventListener("DOMContentLoaded", () => {
           filterButtons.forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
           currentCategory = btn.dataset.category;
-          searchAllCategories = false;
-          updateBanner();
           renderCatalog();
         });
       });
@@ -304,9 +356,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (searchInput) {
         searchInput.addEventListener("input", () => {
           currentSearch = searchInput.value;
-          searchAllCategories = false;
           updateClearButton();
-          updateBanner();
           renderCatalog();
         });
       }
@@ -314,10 +364,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (clearBtn) {
         clearBtn.addEventListener("click", () => {
           currentSearch = "";
-          searchAllCategories = false;
           if (searchInput) searchInput.value = "";
           updateClearButton();
-          updateBanner();
           renderCatalog();
           if (searchInput) searchInput.focus();
         });
@@ -326,28 +374,17 @@ document.addEventListener("DOMContentLoaded", () => {
       if (resetBtn) {
         resetBtn.addEventListener("click", () => {
           currentSearch = "";
-          searchAllCategories = false;
           if (searchInput) searchInput.value = "";
           currentCategory = "oil";
           filterButtons.forEach((b) =>
             b.classList.toggle("active", b.dataset.category === "oil")
           );
           updateClearButton();
-          updateBanner();
-          renderCatalog();
-        });
-      }
-  
-      if (backToCategoryBtn) {
-        backToCategoryBtn.addEventListener("click", () => {
-          searchAllCategories = false;
-          updateBanner();
           renderCatalog();
         });
       }
   
       updateClearButton();
-      updateBanner();
       renderCatalog();
     }
   
@@ -359,29 +396,27 @@ document.addEventListener("DOMContentLoaded", () => {
         .filter(Boolean);
   
       slider.innerHTML = popularItems
-        .map(
-          (item) => `
-        <div class="popular-slide">
-          <div class="product-card h-100 d-flex flex-column" data-product-id="${item.id}">
-            <div class="product-img-wrap">
-              <img src="${item.image}" alt="${item.brand}" class="product-img" loading="lazy"
-                   data-fallback-brand="${item.brand}" data-fallback-category="${item.categoryName}">
-              <span class="product-badge">${item.categoryName}</span>
-            </div>
-            <div class="p-3 d-flex flex-column flex-grow-1">
-              <h5 class="product-title mb-2">${item.brand}</h5>
-              <p class="product-specs mb-3">${item.shortDesc}</p>
-              <div class="mt-auto d-flex align-items-center justify-content-between pt-2 border-top">
-                <span class="stock-label"><i class="bi bi-check-circle-fill me-1"></i>Уточняйте наличие</span>
-                <span class="btn btn-sm btn-outline-brand">Подробнее</span>
+        .map((item) => {
+          const cover = getBrandPlaceholder(item.brand, item.categoryName, item.category);
+          return `
+            <div class="popular-slide">
+              <div class="product-card h-100 d-flex flex-column" data-product-id="${item.id}">
+                <div class="product-img-wrap">
+                  <img src="${cover}" alt="${item.brand}" class="product-img" loading="lazy">
+                  <span class="product-badge">${item.categoryName}</span>
+                </div>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                  <h5 class="product-title mb-2">${item.brand}</h5>
+                  <p class="product-specs mb-3">${item.shortDesc}</p>
+                  <div class="mt-auto d-flex align-items-center justify-content-between pt-2 border-top">
+                    <span class="stock-label"><i class="bi bi-check-circle-fill me-1"></i>Уточняйте наличие</span>
+                    <span class="btn btn-sm btn-outline-brand">Подробнее</span>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        </div>`
-        )
+            </div>`;
+        })
         .join("");
-  
-      attachImageFallbacks(slider);
   
       slider.querySelectorAll(".product-card").forEach((card) => {
         card.addEventListener("click", () => {
