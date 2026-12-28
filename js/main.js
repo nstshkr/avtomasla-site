@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const modalElement = document.getElementById("productModal");
     const modalBody = document.getElementById("productModalBody");
     let bootstrapModal = null;
+  
     if (modalElement && typeof bootstrap !== "undefined") {
       bootstrapModal = new bootstrap.Modal(modalElement);
     }
@@ -32,6 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
           img.dataset.fallbackApplied = "1";
           img.src = getFallbackImage(img.dataset.fallbackBrand, img.dataset.fallbackCategory);
         };
+  
         img.addEventListener("error", applyFallback);
         if (img.complete && img.naturalWidth === 0) applyFallback();
       });
@@ -108,15 +110,52 @@ document.addEventListener("DOMContentLoaded", () => {
       bootstrapModal.show();
     }
   
-    // ====== ЛОГИКА ДЛЯ КАТАЛОГА (catalog.html) ======
+    // ====== КАТАЛОГ (catalog.html) ======
     const grid = document.getElementById("productsGrid");
     if (grid && typeof ALL_PRODUCTS !== "undefined") {
       const filterButtons = document.querySelectorAll(".category-filter-btn");
+      const searchInput = document.getElementById("catalogSearch");
+      const clearBtn = document.getElementById("clearSearch");
+      const emptyState = document.getElementById("emptyState");
+      const resetBtn = document.getElementById("resetFiltersBtn");
+  
       let currentCategory = "oil";
+      let currentSearch = "";
+  
+      function updateClearButton() {
+        if (!clearBtn) return;
+        if (currentSearch.trim().length > 0) {
+          clearBtn.classList.remove("d-none");
+        } else {
+          clearBtn.classList.add("d-none");
+        }
+      }
   
       function renderCatalog() {
-        const filtered = ALL_PRODUCTS.filter((item) => item.category === currentCategory);
-        grid.innerHTML = filtered.map((item) => `
+        const query = currentSearch.trim().toLowerCase();
+  
+        const filtered = ALL_PRODUCTS.filter((item) => {
+          const matchCategory = item.category === currentCategory;
+          const matchBrand =
+            !query ||
+            item.brand.toLowerCase().includes(query) ||
+            (item.shortDesc && item.shortDesc.toLowerCase().includes(query));
+  
+          return matchCategory && matchBrand;
+        });
+  
+        if (filtered.length === 0) {
+          grid.innerHTML = "";
+          if (emptyState) emptyState.classList.remove("d-none");
+          if (typeof AOS !== "undefined") AOS.refresh();
+          return;
+        }
+  
+        if (emptyState) emptyState.classList.add("d-none");
+  
+        grid.innerHTML = filtered
+          .map(
+            (item) => `
           <div class="col-12 col-sm-6 col-lg-4" data-aos="fade-up">
             <div class="product-card h-100 d-flex flex-column" data-product-id="${item.id}">
               <div class="product-img-wrap">
@@ -133,10 +172,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
               </div>
             </div>
-          </div>
-        `).join("");
+          </div>`
+          )
+          .join("");
   
         attachImageFallbacks(grid);
+  
         grid.querySelectorAll(".product-card").forEach((card) => {
           card.addEventListener("click", () => {
             const id = Number(card.dataset.productId);
@@ -144,10 +185,13 @@ document.addEventListener("DOMContentLoaded", () => {
             if (product) openProductModal(product);
           });
         });
+  
+        if (typeof AOS !== "undefined") AOS.refresh();
       }
   
       filterButtons.forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.category === currentCategory);
+  
         btn.addEventListener("click", () => {
           filterButtons.forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
@@ -156,17 +200,51 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       });
   
+      if (searchInput) {
+        searchInput.addEventListener("input", (e) => {
+          currentSearch = e.target.value;
+          updateClearButton();
+          renderCatalog();
+        });
+      }
+  
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          currentSearch = "";
+          if (searchInput) searchInput.value = "";
+          updateClearButton();
+          renderCatalog();
+          if (searchInput) searchInput.focus();
+        });
+      }
+  
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          currentSearch = "";
+          if (searchInput) searchInput.value = "";
+          currentCategory = "oil";
+          filterButtons.forEach((b) => {
+            b.classList.toggle("active", b.dataset.category === "oil");
+          });
+          updateClearButton();
+          renderCatalog();
+        });
+      }
+  
+      updateClearButton();
       renderCatalog();
     }
   
-    // ====== ЛОГИКА ДЛЯ ГЛАВНОЙ (index.html): горизонтальная лента хитов ======
+    // ====== ГЛАВНАЯ (index.html): горизонтальная лента хитов ======
     const slider = document.getElementById("popularSlider");
     if (slider && typeof ALL_PRODUCTS !== "undefined" && typeof POPULAR_BRANDS !== "undefined") {
       const popularItems = POPULAR_BRANDS
         .map((b) => ALL_PRODUCTS.find((p) => p.brand === b))
         .filter(Boolean);
   
-      slider.innerHTML = popularItems.map((item) => `
+      slider.innerHTML = popularItems
+        .map(
+          (item) => `
         <div class="popular-slide">
           <div class="product-card h-100 d-flex flex-column" data-product-id="${item.id}">
             <div class="product-img-wrap">
@@ -183,8 +261,9 @@ document.addEventListener("DOMContentLoaded", () => {
               </div>
             </div>
           </div>
-        </div>
-      `).join("");
+        </div>`
+        )
+        .join("");
   
       attachImageFallbacks(slider);
   

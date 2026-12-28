@@ -65,15 +65,44 @@
         <a href="tel:+79914114039" class="btn btn-brand-red"><i class="bi bi-telephone me-1"></i> +7 (991) 411-40-39</a>
       </div>
 
-      <!-- Вкладки категорий (без "Все товары") -->
-      <div class="d-flex flex-wrap gap-2 mb-4">
-        <button class="category-filter-btn active" data-category="oil">Моторные масла</button>
-        <button class="category-filter-btn" data-category="filter">Фильтры</button>
-        <button class="category-filter-btn" data-category="liquid">Жидкости и смазки</button>
-        <button class="category-filter-btn" data-category="misc">Автотовары и аксессуары</button>
+      <!-- Категории + Поиск по бренду -->
+      <div class="catalog-toolbar mb-4">
+        <div class="d-flex flex-wrap gap-2">
+          <button class="category-filter-btn active" data-category="oil">Моторные масла</button>
+          <button class="category-filter-btn" data-category="filter">Фильтры</button>
+          <button class="category-filter-btn" data-category="liquid">Жидкости и смазки</button>
+          <button class="category-filter-btn" data-category="misc">Автотовары и аксессуары</button>
+        </div>
+
+        <div class="catalog-search-wrap">
+          <i class="bi bi-search catalog-search-icon"></i>
+          <input
+            type="text"
+            id="catalogSearch"
+            class="form-control catalog-search-input"
+            placeholder="Поиск по бренду (LUKOIL, ZIC, Shell...)"
+            autocomplete="off"
+          >
+          <button type="button" id="clearSearch" class="catalog-search-clear d-none" aria-label="Очистить поиск">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
       </div>
 
+      <!-- Сетка -->
       <div id="productsGrid" class="row g-4"></div>
+
+      <!-- Пустое состояние -->
+      <div id="emptyState" class="text-center py-5 d-none">
+        <div class="empty-state-icon mb-3"><i class="bi bi-search"></i></div>
+        <h5 class="fw-bold">Бренд не найден</h5>
+        <p class="text-muted mb-3" id="emptyStateText">
+          Попробуйте изменить запрос или выбрать другую категорию. Также можно позвонить нам — уточним наличие.
+        </p>
+        <button type="button" class="btn btn-outline-brand btn-sm" id="resetFiltersBtn">
+          <i class="bi bi-arrow-counterclockwise me-1"></i> Сбросить поиск
+        </button>
+      </div>
     </div>
   </section>
 
