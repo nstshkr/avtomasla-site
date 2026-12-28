@@ -3,6 +3,17 @@ document.addEventListener("DOMContentLoaded", () => {
       AOS.init({ duration: 700, once: true, offset: 60 });
     }
   
+    // Собираем полный список товаров даже если ALL_PRODUCTS не определён
+    const ALL_PRODUCTS_SAFE =
+      typeof ALL_PRODUCTS !== "undefined"
+        ? ALL_PRODUCTS
+        : [
+            ...(typeof PRODUCTS !== "undefined" ? PRODUCTS : []),
+            ...(typeof FILTER_BRANDS !== "undefined" ? FILTER_BRANDS : []),
+            ...(typeof LIQUID_BRANDS !== "undefined" ? LIQUID_BRANDS : []),
+            ...(typeof MISC_BRANDS !== "undefined" ? MISC_BRANDS : [])
+          ];
+  
     const modalElement = document.getElementById("productModal");
     const modalBody = document.getElementById("productModalBody");
     let bootstrapModal = null;
@@ -112,11 +123,12 @@ document.addEventListener("DOMContentLoaded", () => {
   
     // ====== КАТАЛОГ (catalog.html) ======
     const grid = document.getElementById("productsGrid");
-    if (grid && typeof ALL_PRODUCTS !== "undefined") {
+    if (grid) {
       const filterButtons = document.querySelectorAll(".category-filter-btn");
       const searchInput = document.getElementById("catalogSearch");
       const clearBtn = document.getElementById("clearSearch");
       const emptyState = document.getElementById("emptyState");
+      const emptyStateText = document.getElementById("emptyStateText");
       const resetBtn = document.getElementById("resetFiltersBtn");
   
       let currentCategory = "oil";
@@ -124,29 +136,33 @@ document.addEventListener("DOMContentLoaded", () => {
   
       function updateClearButton() {
         if (!clearBtn) return;
-        if (currentSearch.trim().length > 0) {
-          clearBtn.classList.remove("d-none");
-        } else {
-          clearBtn.classList.add("d-none");
-        }
+        clearBtn.classList.toggle("d-none", currentSearch.trim().length === 0);
       }
   
       function renderCatalog() {
         const query = currentSearch.trim().toLowerCase();
+        const isSearching = query.length > 0;
   
-        const filtered = ALL_PRODUCTS.filter((item) => {
-          const matchCategory = item.category === currentCategory;
+        const filtered = ALL_PRODUCTS_SAFE.filter((item) => {
           const matchBrand =
-            !query ||
+            !isSearching ||
             item.brand.toLowerCase().includes(query) ||
             (item.shortDesc && item.shortDesc.toLowerCase().includes(query));
   
-          return matchCategory && matchBrand;
+          // Если введён поиск — ищем по всем категориям; если поиск пуст — по выбранной вкладке
+          const matchCategory = isSearching ? true : item.category === currentCategory;
+  
+          return matchBrand && matchCategory;
         });
   
         if (filtered.length === 0) {
           grid.innerHTML = "";
           if (emptyState) emptyState.classList.remove("d-none");
+          if (emptyStateText) {
+            emptyStateText.textContent = isSearching
+              ? `По запросу «${currentSearch.trim()}» ничего не найдено. Проверьте написание или позвоните нам.`
+              : "Попробуйте выбрать другую категорию или позвоните нам — уточним наличие.";
+          }
           if (typeof AOS !== "undefined") AOS.refresh();
           return;
         }
@@ -181,7 +197,7 @@ document.addEventListener("DOMContentLoaded", () => {
         grid.querySelectorAll(".product-card").forEach((card) => {
           card.addEventListener("click", () => {
             const id = Number(card.dataset.productId);
-            const product = ALL_PRODUCTS.find((p) => p.id === id);
+            const product = ALL_PRODUCTS_SAFE.find((p) => p.id === id);
             if (product) openProductModal(product);
           });
         });
@@ -196,15 +212,31 @@ document.addEventListener("DOMContentLoaded", () => {
           filterButtons.forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
           currentCategory = btn.dataset.category;
+  
+          // Если был активен поиск — сбрасываем его при переключении вкладки
+          if (currentSearch.trim().length > 0) {
+            currentSearch = "";
+            if (searchInput) searchInput.value = "";
+            updateClearButton();
+          }
+  
           renderCatalog();
         });
       });
   
       if (searchInput) {
-        searchInput.addEventListener("input", (e) => {
-          currentSearch = e.target.value;
+        const handleSearch = () => {
+          currentSearch = searchInput.value;
           updateClearButton();
           renderCatalog();
+        };
+  
+        searchInput.addEventListener("input", handleSearch);
+        searchInput.addEventListener("keyup", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            handleSearch();
+          }
         });
       }
   
@@ -237,9 +269,9 @@ document.addEventListener("DOMContentLoaded", () => {
   
     // ====== ГЛАВНАЯ (index.html): горизонтальная лента хитов ======
     const slider = document.getElementById("popularSlider");
-    if (slider && typeof ALL_PRODUCTS !== "undefined" && typeof POPULAR_BRANDS !== "undefined") {
+    if (slider && typeof POPULAR_BRANDS !== "undefined") {
       const popularItems = POPULAR_BRANDS
-        .map((b) => ALL_PRODUCTS.find((p) => p.brand === b))
+        .map((b) => ALL_PRODUCTS_SAFE.find((p) => p.brand === b))
         .filter(Boolean);
   
       slider.innerHTML = popularItems
@@ -270,7 +302,7 @@ document.addEventListener("DOMContentLoaded", () => {
       slider.querySelectorAll(".product-card").forEach((card) => {
         card.addEventListener("click", () => {
           const id = Number(card.dataset.productId);
-          const product = ALL_PRODUCTS.find((p) => p.id === id);
+          const product = ALL_PRODUCTS_SAFE.find((p) => p.id === id);
           if (product) openProductModal(product);
         });
       });
