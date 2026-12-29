@@ -16,64 +16,6 @@ function slugifyBrand(str) {
     .replace(/^-+|-+$/g, "");
 }
 
-// Официальные домены (оставлены как резерв, если локальное фото ещё не добавлено)
-const BRAND_DOMAINS = {
-  "LUKOIL": "lukoil.ru",
-  "GENERAL MOTORS": "gm.com",
-  "ZIC": "zic.co.kr",
-  "TOYOTA": "toyota.ru",
-  "SINTEC": "sintec-oil.ru",
-  "Hyundai-KIA": "kia.ru",
-  "NISSAN": "nissan.ru",
-  "S-Oil": "s-oil.com",
-  "FORD": "ford.ru",
-  "BMW": "bmw.ru",
-  "Mobil": "mobil.ru",
-  "Rosneft": "rosneft.ru",
-  "VAG": "volkswagen.ru",
-  "ELF": "totalenergies.ru",
-  "LIQUI MOLY": "liqui-moly.ru",
-  "Shell": "shell.ru",
-  "TotalEnergies": "totalenergies.ru",
-  "Gazpromneft": "gazprom-neft.ru",
-  "MERCEDES-BENZ": "mercedes-benz.ru",
-  "Castrol": "castrol.ru",
-  "MITSUBISHI": "mitsubishi-motors.ru",
-  "FUCHS": "fuchs.com",
-  "IDEMITSU": "idemitsu.com",
-  "MAZDA": "mazda.ru",
-  "SRS": "srs-oil.ru",
-  "ARAL": "aral.com",
-  "NOMAD LUBRICANTS": "nomad-lubricants.com",
-  "Motorex": "motorex.com",
-  "MANNOL": "mannol.com",
-  "PENTOLUB": "pentolub.ru",
-  "TAIF Lubricants": "taif-lubricants.ru",
-  "EUROREPAR": "eurorepar.com",
-  "Pentosin": "pentosin.com",
-  "TATNEFT": "tatneft.ru",
-  "NOVONOL": "novonol.ru",
-  "Everest": "everest-oil.ru",
-  "Swag": "swag.ru",
-  "UNIL": "unil-oil.ru",
-  "BP": "bp.com",
-  "SUBARU": "subaru.ru",
-  "Хадо": "xado.ru",
-  "FQ": "fq-oil.ru",
-  "Taneco": "taneco.ru",
-  // Фильтры
-  "MANN": "mann-filter.ru",
-  "Bosch": "bosch.ru",
-  "Filtron": "filtron.eu",
-  "Mahle": "mahle.com",
-  // Жидкости и автотовары
-  "Антифризы": "coolstream.ru",
-  "Тормозные жидкости": "rosdot.ru",
-  "Смазки": "lukoil.ru",
-  "Автохимия": "lavr.ru",
-  "Щётки и аксессуары": "bosch.ru"
-};
-
 const BRAND_DATA = [
   {
     brand: "LUKOIL",
@@ -85,7 +27,11 @@ const BRAND_DATA = [
       { name: "LUXESYNTHETIC", type: "Синтетика", viscosities: "0W-20, 5W-30, 5W-40", approvals: "API SN/CF, ACEA A3/B4", desc: "Синтетика для повседневной эксплуатации. Фасовка: 1 л, 4 л." },
       { name: "LUXESEMI-SYNTHETIC", type: "Полусинтетика", viscosities: "5W-40, 10W-40", approvals: "API SL/CF, ACEA A3/B3", desc: "Доступная полусинтетика. Фасовка: 1 л, 4 л, 5 л." },
       { name: "SUPERSEMI-SYNTHETIC", type: "Полусинтетика", viscosities: "5W-40, 10W-40", approvals: "API SL/CF", desc: "Популярная полусинтетика. Фасовка: 1 л, 4 л, 5 л." },
-      { name: "AVANGARD / AVANTGARDE ULTRA", type: "Полусинтетика", viscosities: "10W-40", approvals: "API CF-4/SG", desc: "Для коммерческого транспорта и больших объёмов. Фасовка: 20 л." }
+      { name: "AVANGARD / AVANTGARDE ULTRA", type: "Полусинтетика", viscosities: "10W-40", approvals: "API CF-4/SG", desc: "Для коммерческого транспорта и больших объёмов. Фасовка: 20 л.", 
+      images: [
+        "images/oils/oil-lukoil-6.jpg",
+        "images/oils/oil-lukoil-6-2.jpg"
+      ] }
     ]
   },
   {
@@ -451,10 +397,14 @@ const PRODUCTS = BRAND_DATA.map((item, index) => {
   const brandSlug = slugifyBrand(item.brand);
   const variantsSource = item.variants && item.variants.length ? item.variants : DEFAULT_VARIANTS;
 
-  const variants = variantsSource.map((v, vIdx) => ({
-    ...v,
-    image: v.image || `images/oils/oil-${brandSlug}-${vIdx + 1}.jpg`
-  }));
+  const variants = variantsSource.map((v, vIdx) => {
+    const defaultImg = v.image || `images/oils/oil-${brandSlug}-${vIdx + 1}.jpg`;
+    return {
+      ...v,
+      image: defaultImg,
+      images: Array.isArray(v.images) && v.images.length ? v.images : [defaultImg]
+    };
+  });
 
   return {
     id: index + 1,

@@ -46,13 +46,12 @@ document.addEventListener("DOMContentLoaded", () => {
         .replace(/y/g, "i")
         .replace(/j/g, "i")
         .replace(/x/g, "ks")
-        .replace(/([a-z])\1+/g, "$1") // схлопываем двойные буквы (mann -> man)
+        .replace(/([a-z])\1+/g, "$1")
         .replace(/[^a-z0-9]+/g, "");
   
       return s;
     }
   
-    // Русские/разговорные алиасы для брендов и категорий
     const BRAND_ALIASES = {
       "LUKOIL": ["лукоил", "лукойл", "лук", "лук ойл"],
       "GENERAL MOTORS": ["джи эм", "джм", "gm", "дженерал моторс"],
@@ -135,17 +134,15 @@ document.addEventListener("DOMContentLoaded", () => {
   
       rawFields.push(...aliases);
   
-      // 1. Прямое совпадение (рус/англ/подстрока)
       for (const f of rawFields) {
         if (f && f.toLowerCase().includes(qRaw)) return true;
       }
   
-      // 2. Нормализованное/транслитерированное совпадение
       const normalizedFields = rawFields.map((f) => normalizeSearchText(f));
       return normalizedFields.some((nf) => nf.includes(qNorm));
     }
   
-    // ====== Модальное окно ======
+    // ====== Модальное окно + галерея + лайтбокс ======
     const modalElement = document.getElementById("productModal");
     const modalBody = document.getElementById("productModalBody");
     let bootstrapModal = null;
@@ -242,8 +239,18 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   
-    function attachModalPhotoFallback(container, brand, variantName, brandLogoUrl) {
-      const img = container.querySelector("img.product-modal-photo");
+    function getProductImages(product, variant) {
+      if (variant) {
+        if (Array.isArray(variant.images) && variant.images.length) return variant.images;
+        if (Array.isArray(variant.image)) return variant.image;
+        if (variant.image) return [variant.image];
+      }
+      if (Array.isArray(product.images) && product.images.length) return product.images;
+      if (product.image) return [product.image];
+      return [];
+    }
+  
+    function attachModalPhotoFallback(img, brand, variantName, brandLogoUrl) {
       if (!img) return;
   
       const logoFallback =
@@ -281,27 +288,176 @@ document.addEventListener("DOMContentLoaded", () => {
       if (img.complete && img.naturalWidth === 0) applyFallback();
     }
   
+    // ====== Лайтбокс для увеличения фото ======
+    let lightboxEl = document.getElementById("imageLightbox");
+    if (!lightboxEl) {
+      lightboxEl = document.createElement("div");
+      lightboxEl.id = "imageLightbox";
+      lightboxEl.className = "image-lightbox";
+      lightboxEl.innerHTML = `
+        <div class="lightbox-backdrop"></div>
+        <button type="button" class="lightbox-close" aria-label="Закрыть"><i class="bi bi-x-lg"></i></button>
+        <button type="button" class="lightbox-nav lightbox-prev" aria-label="Предыдущее"><i class="bi bi-chevron-left"></i></button>
+        <button type="button" class="lightbox-nav lightbox-next" aria-label="Следующее"><i class="bi bi-chevron-right"></i></button>
+        <div class="lightbox-stage">
+          <img class="lightbox-img" src="" alt="">
+        </div>
+        <div class="lightbox-counter"></div>
+        <div class="lightbox-hint">Нажмите на фото, чтобы приблизить</div>
+      `;
+      document.body.appendChild(lightboxEl);
+    }
+  
+    const lbBackdrop = lightboxEl.querySelector(".lightbox-backdrop");
+    const lbClose = lightboxEl.querySelector(".lightbox-close");
+    const lbPrev = lightboxEl.querySelector(".lightbox-prev");
+    const lbNext = lightboxEl.querySelector(".lightbox-next");
+    const lbStage = lightboxEl.querySelector(".lightbox-stage");
+    const lbImg = lightboxEl.querySelector(".lightbox-img");
+    const lbCounter = lightboxEl.querySelector(".lightbox-counter");
+    const lbHint = lightboxEl.querySelector(".lightbox-hint");
+  
+    let lbImages = [];
+    let lbIndex = 0;
+    let lbBrand = "";
+    let lbSub = "";
+    let lbLogo = "";
+  
+    function lbApplyFallback() {
+      const textFallback = getTextFallbackLogo(lbBrand, lbSub);
+      if (lbImg.dataset.stage === "0" && lbLogo) {
+        lbImg.dataset.stage = "1";
+        lbImg.src = lbLogo;
+      } else {
+        lbImg.dataset.stage = "2";
+        lbImg.src = textFallback;
+      }
+    }
+  
+    function renderLightbox() {
+      if (!lbImages.length) return;
+      lbImg.dataset.stage = "0";
+      lbImg.classList.remove("is-zoomed");
+      lbStage.classList.remove("is-zoomed");
+      lbImg.src = lbImages[lbIndex];
+      lbImg.alt = `${lbBrand} — фото ${lbIndex + 1}`;
+  
+      lbCounter.textContent = lbImages.length > 1 ? `${lbIndex + 1} / ${lbImages.length}` : "";
+      lbPrev.style.display = lbImages.length > 1 ? "flex" : "none";
+      lbNext.style.display = lbImages.length > 1 ? "flex" : "none";
+      lbHint.textContent = "Нажмите на фото, чтобы приблизить";
+    }
+  
+    function openLightbox(images, startIndex, brand, sub, logoUrl) {
+      lbImages = images.length ? images : [""];
+      lbIndex = Math.min(Math.max(0, startIndex), lbImages.length - 1);
+      lbBrand = brand || "";
+      lbSub = sub || "";
+      lbLogo = logoUrl || "";
+      renderLightbox();
+      lightboxEl.classList.add("is-open");
+      document.body.style.overflow = "hidden";
+    }
+  
+    function closeLightbox() {
+      lightboxEl.classList.remove("is-open");
+      lbImg.classList.remove("is-zoomed");
+      lbStage.classList.remove("is-zoomed");
+      if (!document.querySelector(".modal.show")) {
+        document.body.style.overflow = "";
+      }
+    }
+  
+    lbImg.addEventListener("error", lbApplyFallback);
+    lbImg.addEventListener("click", () => {
+      const zoomed = !lbImg.classList.contains("is-zoomed");
+      lbImg.classList.toggle("is-zoomed", zoomed);
+      lbStage.classList.toggle("is-zoomed", zoomed);
+      lbHint.textContent = zoomed
+        ? "Нажмите ещё раз, чтобы уменьшить"
+        : "Нажмите на фото, чтобы приблизить";
+    });
+    lbStage.addEventListener("click", (e) => {
+      if (e.target === lbStage) closeLightbox();
+    });
+    lbBackdrop.addEventListener("click", closeLightbox);
+    lbClose.addEventListener("click", closeLightbox);
+    lbPrev.addEventListener("click", (e) => {
+      e.stopPropagation();
+      lbIndex = (lbIndex - 1 + lbImages.length) % lbImages.length;
+      renderLightbox();
+    });
+    lbNext.addEventListener("click", (e) => {
+      e.stopPropagation();
+      lbIndex = (lbIndex + 1) % lbImages.length;
+      renderLightbox();
+    });
+  
+    document.addEventListener("keydown", (e) => {
+      if (!lightboxEl.classList.contains("is-open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft" && lbImages.length > 1) {
+        lbIndex = (lbIndex - 1 + lbImages.length) % lbImages.length;
+        renderLightbox();
+      }
+      if (e.key === "ArrowRight" && lbImages.length > 1) {
+        lbIndex = (lbIndex + 1) % lbImages.length;
+        renderLightbox();
+      }
+    });
+  
     function openProductModal(product) {
       if (!modalBody || !bootstrapModal) return;
   
       const hasVariants = Array.isArray(product.variants) && product.variants.length > 0;
       let activeVariantIndex = 0;
+      let activeImageIndex = 0;
       const brandLogoUrl = getBrandLogoUrl(product);
   
       function renderModalContent() {
         const variant = hasVariants ? product.variants[activeVariantIndex] : null;
-        const activePhoto =
-          hasVariants && variant && variant.image ? variant.image : product.image;
+        const images = getProductImages(product, variant);
+        if (!images.length) images.push(product.image || "");
+        if (activeImageIndex >= images.length) activeImageIndex = 0;
   
+        const activePhoto = images[activeImageIndex];
         const fallbackSub = hasVariants && variant ? variant.name : product.categoryName;
   
         modalBody.innerHTML = `
           <div class="row g-4">
             <div class="col-md-5">
-              <div class="product-modal-img-wrap rounded-4 overflow-hidden">
-                <img src="${activePhoto}" alt="${product.brand}" class="product-modal-photo">
+              <div class="product-gallery">
+                <div class="product-modal-img-wrap rounded-4 overflow-hidden position-relative">
+                  <img src="${activePhoto}" alt="${product.brand}" class="product-modal-photo" title="Нажмите, чтобы увеличить">
+                  <button type="button" class="gallery-zoom-btn" id="modalZoomBtn" title="Увеличить фото" aria-label="Увеличить фото">
+                    <i class="bi bi-arrows-fullscreen"></i>
+                  </button>
+                  ${images.length > 1 ? `
+                    <button type="button" class="gallery-nav-btn gallery-prev" id="galleryPrevBtn" aria-label="Предыдущее фото">
+                      <i class="bi bi-chevron-left"></i>
+                    </button>
+                    <button type="button" class="gallery-nav-btn gallery-next" id="galleryNextBtn" aria-label="Следующее фото">
+                      <i class="bi bi-chevron-right"></i>
+                    </button>
+                    <div class="gallery-counter">${activeImageIndex + 1} / ${images.length}</div>
+                  ` : ""}
+                </div>
+  
+                ${images.length > 1 ? `
+                  <div class="product-thumbs">
+                    ${images
+                      .map(
+                        (url, idx) => `
+                      <button type="button" class="product-thumb ${idx === activeImageIndex ? "active" : ""}" data-img-index="${idx}" aria-label="Фото ${idx + 1}">
+                        <img src="${url}" alt="${product.brand} фото ${idx + 1}">
+                      </button>`
+                      )
+                      .join("")}
+                  </div>
+                ` : ""}
               </div>
             </div>
+  
             <div class="col-md-7">
               <span class="badge bg-primary-subtle text-primary mb-2">${product.categoryName}</span>
               <h3 class="fw-bold mb-2">${product.brand}</h3>
@@ -330,22 +486,69 @@ document.addEventListener("DOMContentLoaded", () => {
             <hr class="my-4">
             <div class="small fw-semibold text-muted mb-2">Выберите линейку (фото и характеристики обновятся):</div>
             <div class="brand-switcher">
-              ${product.variants.map((v, idx) => `
+              ${product.variants
+                .map(
+                  (v, idx) => `
                 <button type="button" class="brand-switch-btn ${idx === activeVariantIndex ? "active" : ""}" data-index="${idx}">
                   <span class="brand-switch-name">${v.name}</span>
                   <span class="brand-switch-country">${v.type}</span>
-                </button>
-              `).join("")}
+                </button>`
+                )
+                .join("")}
             </div>
           ` : ""}
         `;
   
-        attachModalPhotoFallback(modalBody, product.brand, fallbackSub, brandLogoUrl);
+        const modalPhoto = modalBody.querySelector(".product-modal-photo");
+        attachModalPhotoFallback(modalPhoto, product.brand, fallbackSub, brandLogoUrl);
+  
+        // Клик по главному фото или кнопке увеличения -> лайтбокс
+        const openZoom = () => {
+          openLightbox(images, activeImageIndex, product.brand, fallbackSub, brandLogoUrl);
+        };
+  
+        if (modalPhoto) modalPhoto.addEventListener("click", openZoom);
+        const zoomBtn = modalBody.querySelector("#modalZoomBtn");
+        if (zoomBtn) zoomBtn.addEventListener("click", openZoom);
+  
+        // Стрелки галереи
+        const prevBtn = modalBody.querySelector("#galleryPrevBtn");
+        const nextBtn = modalBody.querySelector("#galleryNextBtn");
+        if (prevBtn) {
+          prevBtn.addEventListener("click", () => {
+            activeImageIndex = (activeImageIndex - 1 + images.length) % images.length;
+            renderModalContent();
+          });
+        }
+        if (nextBtn) {
+          nextBtn.addEventListener("click", () => {
+            activeImageIndex = (activeImageIndex + 1) % images.length;
+            renderModalContent();
+          });
+        }
+  
+        // Миниатюры
+        modalBody.querySelectorAll(".product-thumb").forEach((thumb) => {
+          thumb.addEventListener("click", () => {
+            activeImageIndex = Number(thumb.dataset.imgIndex);
+            renderModalContent();
+          });
+        });
+  
+        // Фолбэк для миниатюр
+        modalBody.querySelectorAll(".product-thumb img").forEach((tImg) => {
+          tImg.addEventListener("error", () => {
+            if (tImg.dataset.thumbFallback === "1") return;
+            tImg.dataset.thumbFallback = "1";
+            tImg.src = brandLogoUrl || getTextFallbackLogo(product.brand, fallbackSub);
+          });
+        });
   
         if (hasVariants) {
           modalBody.querySelectorAll(".brand-switch-btn").forEach((btn) => {
             btn.addEventListener("click", () => {
               activeVariantIndex = Number(btn.dataset.index);
+              activeImageIndex = 0;
               renderModalContent();
             });
           });

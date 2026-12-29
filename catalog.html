@@ -79,23 +79,34 @@
 
   <div class="top-bar py-2 d-none d-md-block">
     <div class="container d-flex justify-content-between align-items-center">
-      <div><i class="bi bi-geo-alt me-1 text-danger"></i> г. Рязань, ул. Есенина, д. 1</div>
+      <div>
+        <i class="bi bi-geo-alt me-1 text-danger"></i>
+        г. Рязань, ул. Есенина, д. 1
+      </div>
       <div class="d-flex gap-4">
         <span><i class="bi bi-clock me-1"></i> Пн–Пт: 09:00–19:00, Сб: 9:00–17:00, Вс: выходной</span>
-        <a href="tel:+79914114039" class="text-white text-decoration-none fw-semibold"><i class="bi bi-telephone me-1"></i> +7 (991) 411-40-39</a>
+        <a href="tel:+79914114039" class="text-white text-decoration-none fw-semibold">
+          <i class="bi bi-telephone me-1"></i> +7 (991) 411-40-39
+        </a>
       </div>
     </div>
   </div>
 
   <nav class="navbar navbar-expand-lg navbar-custom sticky-top py-2">
     <div class="container">
-      <a class="navbar-brand d-flex align-items-center gap-2" href="index.html" id="logo-trigger" title="Нажмите на логотип, чтобы включить или выключить снег">
+      <div class="navbar-brand d-flex align-items-center gap-2 mb-0">
         <img src="images/logo.jpg" alt="Центр Автомасел" class="site-logo">
         <span class="brand-title">ЦЕНТР АВТОМАСЕЛ</span>
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Меню">
+      </div>
+
+      <button type="button" id="snow-toggle-btn" class="snow-toggle-btn" title="Включить/выключить снег" aria-label="Переключить снег">
+        <i class="bi bi-snow"></i>
+      </button>
+
+      <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Меню">
         <span class="navbar-toggler-icon"></span>
       </button>
+
       <div class="collapse navbar-collapse" id="mainNav">
         <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-1">
           <li class="nav-item"><a class="nav-link" href="index.html#advantages">О магазине</a></li>
@@ -104,7 +115,9 @@
           <li class="nav-item"><a class="nav-link" href="index.html#selection">Помощь с выбором</a></li>
           <li class="nav-item"><a class="nav-link" href="index.html#contacts">Контакты</a></li>
           <li class="nav-item ms-lg-3">
-            <a href="tel:+79914114039" class="btn btn-brand-red"><i class="bi bi-telephone-fill me-1"></i> Позвонить</a>
+            <a href="tel:+79914114039" class="btn btn-brand-red">
+              <i class="bi bi-telephone-fill me-1"></i> Позвонить
+            </a>
           </li>
         </ul>
       </div>
@@ -124,11 +137,12 @@
           <h1 class="fw-bold mb-1">Каталог магазина</h1>
           <p class="text-muted mb-0">Нажмите на карточку бренда, чтобы посмотреть линейки, тип масла и вязкости</p>
         </div>
-        <a href="tel:+79914114039" class="btn btn-brand-red"><i class="bi bi-telephone me-1"></i> +7 (991) 411-40-39</a>
+        <a href="tel:+79914114039" class="btn btn-brand-red">
+          <i class="bi bi-telephone me-1"></i> +7 (991) 411-40-39
+        </a>
       </div>
 
-      <!-- Категории + Поиск по бренду -->
-      <div class="catalog-toolbar mb-2">
+      <div class="catalog-toolbar mb-4">
         <div class="d-flex flex-wrap gap-2">
           <button class="category-filter-btn active" data-category="oil">Моторные масла</button>
           <button class="category-filter-btn" data-category="filter">Фильтры</button>
@@ -142,7 +156,7 @@
             type="text"
             id="catalogSearch"
             class="form-control catalog-search-input"
-            placeholder="Поиск по бренду в этом разделе..."
+            placeholder="Поиск по бренду (ЛУКОЙЛ, Манн, Зик...)"
             autocomplete="off"
           >
           <button type="button" id="clearSearch" class="catalog-search-clear d-none" aria-label="Очистить поиск">
@@ -151,25 +165,14 @@
         </div>
       </div>
 
-      <!-- Плашка режима "поиск по всем разделам" -->
-      <div id="globalSearchBanner" class="d-none mb-3">
-        <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill bg-white border small">
-          <i class="bi bi-globe2 text-brand-blue"></i>
-          <span>Поиск по всем разделам</span>
-          <button type="button" id="backToCategoryBtn" class="btn btn-sm btn-link p-0 text-decoration-none">
-            вернуться к категории
-          </button>
-        </div>
-      </div>
-
-      <!-- Сетка -->
       <div id="productsGrid" class="row g-4"></div>
 
-      <!-- Пустое состояние -->
       <div id="emptyState" class="text-center py-5 d-none">
         <div class="empty-state-icon mb-3"><i class="bi bi-search"></i></div>
         <h5 class="fw-bold" id="emptyStateTitle">Бренд не найден</h5>
-        <p class="text-muted mb-3" id="emptyStateText"></p>
+        <p class="text-muted mb-3" id="emptyStateText">
+          Попробуйте изменить запрос или выбрать другую категорию.
+        </p>
 
         <div id="otherCategoriesHint" class="d-none mb-3">
           <div class="small text-muted mb-2">Найдено в других разделах:</div>

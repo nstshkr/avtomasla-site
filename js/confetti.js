@@ -1,9 +1,32 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const logo = document.getElementById("logo-trigger");
+    const btn = document.getElementById("snow-toggle-btn");
     const canvas = document.getElementById("snow-canvas");
+    const garlandWrap = document.querySelector(".garland-wrap");
+    const garlandHost = document.getElementById("garlandBulbs");
+  
+    // ===== Гирлянда (создаём лампочки один раз) =====
+    if (garlandHost) {
+      const colors = ["#ef4444", "#facc15", "#22c55e", "#3b82f6", "#f97316", "#e879f9"];
+      const count = window.innerWidth < 768 ? 9 : 14;
+  
+      for (let i = 0; i < count; i++) {
+        const t = count > 1 ? i / (count - 1) : 0;
+        const left = t * 100;
+        const segment = (t * 4) % 1;
+        const sag = 4 * segment * (1 - segment) * 34 + 6;
+  
+        const bulb = document.createElement("span");
+        bulb.className = "garland-bulb";
+        bulb.style.left = left + "%";
+        bulb.style.top = sag + "px";
+        bulb.style.color = colors[i % colors.length];
+        bulb.style.animationDelay = i * 0.15 + "s";
+        garlandHost.appendChild(bulb);
+      }
+    }
+  
     if (!canvas) return;
   
-    // Принудительно закрепляем холст поверх всего сайта
     canvas.style.position = "fixed";
     canvas.style.top = "0";
     canvas.style.left = "0";
@@ -23,6 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
     }
+  
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
   
@@ -33,7 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
         this.size = Math.random() * 6 + 4;
         this.speedY = Math.random() * 0.8 + 0.3;
         this.speedX = Math.random() * 0.4 - 0.2;
-        this.opacity = Math.random() * 0.4 + 0.4;
+        this.opacity = Math.random() * 0.4 + 0.45;
       }
   
       update() {
@@ -51,8 +75,8 @@ document.addEventListener("DOMContentLoaded", () => {
       draw() {
         ctx.save();
         ctx.translate(this.x, this.y);
-        ctx.strokeStyle = `rgba(160, 200, 240, ${this.opacity})`;
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = `rgba(130, 180, 240, ${this.opacity})`;
+        ctx.lineWidth = 1.3;
   
         for (let i = 0; i < 6; i++) {
           ctx.beginPath();
@@ -90,6 +114,16 @@ document.addEventListener("DOMContentLoaded", () => {
       animationId = requestAnimationFrame(animateSnow);
     }
   
+    function updateUI() {
+      if (btn) {
+        btn.classList.toggle("active", isSnowing);
+        btn.setAttribute("aria-pressed", String(isSnowing));
+      }
+      if (garlandWrap) {
+        garlandWrap.classList.toggle("is-visible", isSnowing);
+      }
+    }
+  
     function startSnow() {
       isSnowing = true;
       localStorage.setItem("snow_enabled", "true");
@@ -97,6 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
       canvas.style.display = "block";
       initSnow();
       animateSnow();
+      updateUI();
     }
   
     function stopSnow() {
@@ -104,20 +139,17 @@ document.addEventListener("DOMContentLoaded", () => {
       localStorage.setItem("snow_enabled", "false");
       canvas.style.display = "none";
       cancelAnimationFrame(animationId);
+      updateUI();
     }
   
-    if (logo) {
-      logo.addEventListener("click", (e) => {
-        e.preventDefault();
-        if (!isSnowing) {
-          startSnow();
-        } else {
-          stopSnow();
-        }
+    if (btn) {
+      btn.addEventListener("click", () => {
+        if (!isSnowing) startSnow();
+        else stopSnow();
       });
     }
   
-    if (isSnowing) {
-      startSnow();
-    }
+    // Инициализация состояния
+    updateUI();
+    if (isSnowing) startSnow();
   });
