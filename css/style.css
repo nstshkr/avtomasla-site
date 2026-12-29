@@ -103,12 +103,12 @@
     color: #ffffff;
   }
   
-  /* --- Гирлянда (опущена ниже, скрыта по умолчанию) --- */
+  /* --- Гирлянда (оставлены нужные пиксели) --- */
   .garland-wrap {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: -56.5px; /* было -28px — опустили ниже */
+    bottom: -56.5px;
     height: 64px;
     pointer-events: none;
     z-index: 1035;
@@ -125,6 +125,7 @@
     inset: 0;
     width: 100%;
     height: 100%;
+    display: block;
   }
   
   .garland-wire {
@@ -144,6 +145,7 @@
     animation: bulb-glow 1.8s ease-in-out infinite;
     box-shadow: 0 0 10px 2px currentColor;
     background: currentColor;
+    transform: translateY(-1px);
   }
   
   .garland-bulb::before {
@@ -265,6 +267,16 @@
     justify-content: center;
     font-size: 1.4rem;
     margin-bottom: 1rem;
+  }
+  
+  .advantage-card-promo {
+    border-color: rgba(225, 37, 27, 0.35);
+    background: linear-gradient(180deg, #ffffff 0%, #fff7f7 100%);
+  }
+  
+  .promo-highlight {
+    border: 1px solid rgba(225, 37, 27, 0.25) !important;
+    background: linear-gradient(135deg, #fff 0%, #f4f7fb 100%) !important;
   }
   
   .category-filter-btn {
@@ -410,6 +422,7 @@
     height: 100%;
     object-fit: contain;
     padding: 14px;
+    cursor: zoom-in;
   }
   
   .brand-info-box { border: 1px solid var(--border-color); font-size: 0.92rem; }
@@ -548,12 +561,19 @@
   @media (max-width: 768px) {
     .garland-wrap {
       height: 50px;
-      bottom: -36px; /* опущено и на мобильных */
+      bottom: -45px;
     }
     .garland-bulb {
       width: 9px;
       height: 12px;
       margin-left: -4.5px;
+      box-shadow: 0 0 6px 1px currentColor;
+    }
+    .garland-bulb::before {
+      top: -3px;
+      width: 4px;
+      height: 3px;
+      border-radius: 1px;
     }
   }
   
@@ -568,11 +588,8 @@
     .map-frame { height: 280px; }
     .catalog-search-wrap { max-width: 100%; width: 100%; flex: 1 1 100%; }
   }
-  /* ===== Галерея фото в карточке товара ===== */
-.product-modal-photo {
-    cursor: zoom-in;
-  }
   
+  /* ===== Галерея фото в карточке товара ===== */
   .gallery-zoom-btn {
     position: absolute;
     top: 10px;
@@ -657,9 +674,7 @@
     transition: border-color 0.2s, transform 0.15s;
   }
   
-  .product-thumb:hover {
-    border-color: var(--brand-blue);
-  }
+  .product-thumb:hover { border-color: var(--brand-blue); }
   
   .product-thumb.active {
     border-color: var(--brand-red);
@@ -683,9 +698,7 @@
     justify-content: center;
   }
   
-  .image-lightbox.is-open {
-    display: flex;
-  }
+  .image-lightbox.is-open { display: flex; }
   
   .lightbox-backdrop {
     position: absolute;
@@ -738,8 +751,26 @@
     cursor: pointer;
   }
   
-  .lightbox-close:hover {
-    background: rgba(255, 255, 255, 0.28);
+  .lightbox-close:hover { background: rgba(255, 255, 255, 0.28); }
+  
+  .lightbox-close-bottom {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    border: none;
+    border-radius: 50rem;
+    background: #e1251b;
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 10px 22px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   }
   
   .lightbox-nav {
@@ -760,16 +791,14 @@
     cursor: pointer;
   }
   
-  .lightbox-nav:hover {
-    background: rgba(255, 255, 255, 0.3);
-  }
+  .lightbox-nav:hover { background: rgba(255, 255, 255, 0.3); }
   
   .lightbox-prev { left: 18px; }
   .lightbox-next { right: 18px; }
   
   .lightbox-counter {
     position: absolute;
-    bottom: 22px;
+    bottom: 74px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 4;
@@ -793,23 +822,189 @@
     text-align: center;
   }
   
+  /* Модалка на телефоне */
+  @media (max-width: 767.98px) {
+    #productModal .modal-dialog-scrollable {
+      margin: 0.4rem;
+      height: calc(100% - 0.8rem);
+      max-height: calc(100% - 0.8rem);
+    }
+    #productModal .modal-content {
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    #productModal .modal-header {
+      position: sticky;
+      top: 0;
+      background: #ffffff;
+      z-index: 6;
+      padding: 0.5rem 0.75rem;
+      border-radius: 1rem 1rem 0 0;
+    }
+    #productModal .modal-body {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 1rem;
+    }
+    .modal-close-x {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background-color: #f1f5f9;
+      opacity: 1;
+      background-size: 1rem;
+      padding: 0.8rem;
+    }
+  }
+  
+  .modal-close-bottom { font-weight: 600; }
+  
   @media (max-width: 576px) {
+    .gallery-nav-btn { width: 30px; height: 30px; }
+    .gallery-zoom-btn { width: 30px; height: 30px; }
+    .product-thumb { width: 54px; height: 54px; }
+    .lightbox-stage { width: 96vw; height: 74vh; }
+    .lightbox-close { top: 10px; right: 10px; width: 44px; height: 44px; }
+    .lightbox-nav { width: 38px; height: 38px; }
+    .lightbox-prev { left: 8px; }
+    .lightbox-next { right: 8px; }
+    .lightbox-close-bottom { bottom: 14px; padding: 9px 18px; font-size: 0.9rem; }
+  }
+
+  /* === Модалка: шапка и крестик === */
+#productModal .modal-content {
+    overflow: hidden;
+    border-radius: 1rem;
+  }
+  
+  #productModal .modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 8;
+    background: #ffffff;
+    border-bottom: 0 !important;
+    padding: 0.75rem 1rem 0.35rem !important;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  
+  /* Убираем отрицательные margin у Bootstrap .btn-close */
+  #productModal .modal-header .modal-close-x {
+    margin: 0 !important;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: #f1f5f9;
+    background-size: 0.9rem;
+    opacity: 1;
+    padding: 0.7rem;
+    flex-shrink: 0;
+  }
+  
+  #productModal .modal-header .modal-close-x:hover {
+    background-color: #e2e8f0;
+  }
+  
+  /* Отступ тела модалки от шапки */
+  #productModal .modal-body {
+    padding-top: 0.35rem !important;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-bottom: 1rem;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* Контейнер фото: не залезает на крестик */
+  .product-modal-img-wrap {
+    position: relative;
+    z-index: 1;
+    height: 280px;
+    margin-top: 0.25rem;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  
+  .product-modal-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 14px;
+    cursor: zoom-in;
+  }
+  
+  /* Кнопка увеличения (лупа/развернуть) внутри фото */
+  .gallery-zoom-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(15, 23, 42, 0.65);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    cursor: pointer;
+    z-index: 3;
+  }
+  
+  /* === Телефон === */
+  @media (max-width: 767.98px) {
+    #productModal .modal-dialog-scrollable {
+      margin: 0.4rem;
+      height: calc(100% - 0.8rem);
+      max-height: calc(100% - 0.8rem);
+    }
+  
+    #productModal .modal-header {
+      padding: 0.6rem 0.75rem 0.3rem !important;
+      min-height: 48px;
+    }
+  
+    #productModal .modal-header .modal-close-x {
+      width: 42px;
+      height: 42px;
+      padding: 0.8rem;
+      background-size: 1rem;
+    }
+  
+    #productModal .modal-body {
+      padding-top: 0.25rem !important;
+      padding-left: 0.85rem;
+      padding-right: 0.85rem;
+      padding-bottom: 1rem;
+    }
+  
+    .product-modal-img-wrap {
+      height: 200px;
+      margin-top: 0.15rem;
+    }
+  
+    .gallery-zoom-btn {
+      top: 8px;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+    }
+  
     .gallery-nav-btn {
       width: 30px;
       height: 30px;
     }
-    .gallery-zoom-btn {
-      width: 30px;
-      height: 30px;
-    }
+  
     .product-thumb {
       width: 54px;
       height: 54px;
     }
-    .lightbox-nav {
-      width: 38px;
-      height: 38px;
-    }
-    .lightbox-prev { left: 8px; }
-    .lightbox-next { right: 8px; }
   }

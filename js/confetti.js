@@ -2,29 +2,78 @@ document.addEventListener("DOMContentLoaded", () => {
     const btn = document.getElementById("snow-toggle-btn");
     const canvas = document.getElementById("snow-canvas");
     const garlandWrap = document.querySelector(".garland-wrap");
+    const garlandSvg = document.getElementById("garlandSvg");
     const garlandHost = document.getElementById("garlandBulbs");
   
-    // ===== Гирлянда (создаём лампочки один раз) =====
-    if (garlandHost) {
-      const colors = ["#ef4444", "#facc15", "#22c55e", "#3b82f6", "#f97316", "#e879f9"];
-      const count = window.innerWidth < 768 ? 9 : 14;
+    // ====== Гирлянда: координаты в % от высоты обёртки ======
+    function buildGarland() {
+      if (!garlandWrap || !garlandSvg || !garlandHost) return;
   
-      for (let i = 0; i < count; i++) {
-        const t = count > 1 ? i / (count - 1) : 0;
+      const isMobile = window.innerWidth <= 768;
+      const waves = isMobile ? 2 : 4;
+      const W = 1200;
+      const H = isMobile ? 50 : 64;
+  
+      garlandSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      garlandSvg.setAttribute("preserveAspectRatio", "none");
+  
+      const seg = W / waves;
+      const topY = isMobile ? 5 : 6;
+      const bottomY = H - (isMobile ? 5 : 6);
+  
+      let pathD = `M 0,${topY}`;
+      for (let i = 0; i < waves; i++) {
+        const ctrlX = i * seg + seg / 2;
+        const endX = (i + 1) * seg;
+        pathD += ` Q ${ctrlX},${bottomY} ${endX},${topY}`;
+      }
+  
+      garlandSvg.innerHTML = `<path class="garland-wire" d="${pathD}" />`;
+      garlandHost.innerHTML = "";
+  
+      const colors = ["#ef4444", "#facc15", "#22c55e", "#3b82f6", "#f97316", "#e879f9"];
+      const bulbsCount = isMobile ? 7 : 13;
+  
+      for (let i = 0; i < bulbsCount; i++) {
+        const t = bulbsCount > 1 ? i / (bulbsCount - 1) : 0;
         const left = t * 100;
-        const segment = (t * 4) % 1;
-        const sag = 4 * segment * (1 - segment) * 34 + 6;
+  
+        const wavePos = t * waves;
+        let segIndex = Math.floor(wavePos);
+        let s = wavePos - segIndex;
+  
+        if (segIndex >= waves) {
+          segIndex = waves - 1;
+          s = 1;
+        }
+  
+        // Точная y-координата на квадратичной кривой Безье
+        const yUnits =
+          Math.pow(1 - s, 2) * topY +
+          2 * (1 - s) * s * bottomY +
+          Math.pow(s, 2) * topY;
+  
+        // Переводим в % от высоты .garland-wrap — совпадает с SVG 1:1
+        const topPercent = (yUnits / H) * 100;
   
         const bulb = document.createElement("span");
         bulb.className = "garland-bulb";
         bulb.style.left = left + "%";
-        bulb.style.top = sag + "px";
+        bulb.style.top = topPercent + "%";
         bulb.style.color = colors[i % colors.length];
         bulb.style.animationDelay = i * 0.15 + "s";
         garlandHost.appendChild(bulb);
       }
     }
   
+    buildGarland();
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(buildGarland, 150);
+    });
+  
+    // ====== Снег ======
     if (!canvas) return;
   
     canvas.style.position = "fixed";
@@ -46,7 +95,6 @@ document.addEventListener("DOMContentLoaded", () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
     }
-  
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
   
@@ -63,7 +111,6 @@ document.addEventListener("DOMContentLoaded", () => {
       update() {
         this.y += this.speedY;
         this.x += this.speedX;
-  
         if (this.y > canvas.height) {
           this.y = -20;
           this.x = Math.random() * canvas.width;
@@ -97,7 +144,8 @@ document.addEventListener("DOMContentLoaded", () => {
   
     function initSnow() {
       snowflakes = [];
-      for (let i = 0; i < 60; i++) {
+      const count = window.innerWidth <= 768 ? 35 : 60;
+      for (let i = 0; i < count; i++) {
         snowflakes.push(new Snowflake());
       }
     }
@@ -105,12 +153,10 @@ document.addEventListener("DOMContentLoaded", () => {
     function animateSnow() {
       if (!isSnowing) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-  
       snowflakes.forEach((flake) => {
         flake.update();
         flake.draw();
       });
-  
       animationId = requestAnimationFrame(animateSnow);
     }
   
@@ -149,7 +195,6 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   
-    // Инициализация состояния
     updateUI();
     if (isSnowing) startSnow();
   });

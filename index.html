@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>Центр Автомасел — магазин масел, фильтров и автотоваров</title>
-  <meta name="description" content="Моторные масла, фильтры, жидкости и автотовары в наличии в Рязани. Поможем подобрать по характеристикам.">
+  <meta name="description" content="Моторные масла, фильтры, жидкости и автотовары в наличии в Рязани. Бесплатная замена масла при покупке у нас (уточняйте условия).">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -49,7 +49,7 @@
 
       <div class="collapse navbar-collapse" id="mainNav">
         <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-1">
-          <li class="nav-item"><a class="nav-link" href="#advantages">О магазине</a></li>
+          <li class="nav-item"><a class="nav-link" href="#advantages">О нас</a></li>
           <li class="nav-item"><a class="nav-link" href="catalog.html">Каталог</a></li>
           <li class="nav-item"><a class="nav-link" href="#promo">Акции</a></li>
           <li class="nav-item"><a class="nav-link" href="#selection">Помощь с выбором</a></li>
@@ -65,7 +65,7 @@
 
     <!-- Гирлянда на стыке шапки и синего блока -->
     <div class="garland-wrap" aria-hidden="true">
-      <svg class="garland-svg" viewBox="0 0 1200 60" preserveAspectRatio="none">
+      <svg class="garland-svg" id="garlandSvg" viewBox="0 0 1200 60" preserveAspectRatio="none">
         <path class="garland-wire" d="M0,8 Q150,52 300,8 Q450,52 600,8 Q750,52 900,8 Q1050,52 1200,8" />
       </svg>
       <div id="garlandBulbs"></div>
@@ -80,7 +80,7 @@
           <span class="hero-badge"><i class="bi bi-shield-check me-1"></i> Локальный магазин • Помощь с подбором</span>
           <h1 class="display-5 fw-bold mb-3">Моторные масла, фильтры и автотовары в наличии</h1>
           <p class="lead mb-4 text-white-50">
-            Подскажем по вязкости, допускам и объёму, поможем подобрать фильтры и жидкости. Просто позвоните или приезжайте в магазин.
+            Подскажем по вязкости, допускам и объёму, поможем подобрать фильтры и жидкости. Просто позвоните или приезжайте.
           </p>
           <div class="d-flex flex-wrap gap-3">
             <a href="catalog.html" class="btn btn-brand-red btn-lg"><i class="bi bi-grid-fill me-2"></i> Открыть каталог</a>
@@ -91,7 +91,7 @@
           <div class="bg-white text-dark p-4 rounded-4 shadow-lg">
             <h5 class="fw-bold mb-3 text-brand-blue"><i class="bi bi-clock-history me-2"></i>Нужно уточнить наличие?</h5>
             <p class="text-muted small mb-3">
-              Позвоните в магазин — подскажем, какие масла, фильтры и жидкости есть в наличии сейчас.
+              Позвоните — подскажем, какие масла, фильтры и жидкости есть в наличии сейчас.
             </p>
             <a href="tel:+79914114039" class="btn btn-brand-red w-100"><i class="bi bi-telephone me-1"></i> +7 (991) 411-40-39</a>
             <div class="small text-muted mt-2">Пн–Пт: 09:00–19:00, Сб: 9:00–17:00, Вс: выходной</div>
@@ -105,32 +105,42 @@
   <section id="advantages" class="py-5">
     <div class="container">
       <div class="row g-4">
-        <div class="col-md-4" data-aos="fade-up">
-          <div class="advantage-card">
+        <div class="col-md-6 col-lg-3" data-aos="fade-up">
+          <div class="advantage-card h-100">
             <div class="advantage-icon"><i class="bi bi-droplet-half"></i></div>
             <h5 class="fw-bold">Широкий выбор в наличии</h5>
             <p class="text-muted mb-0">Моторные масла, фильтры, охлаждающие и тормозные жидкости, смазки и полезные автотовары.</p>
           </div>
         </div>
-        <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
-          <div class="advantage-card">
+        <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="100">
+          <div class="advantage-card h-100">
             <div class="advantage-icon"><i class="bi bi-tools"></i></div>
             <h5 class="fw-bold">Поможем подобрать</h5>
             <p class="text-muted mb-0">Подскажем вязкость, допуск и объём масла, поможем подобрать тип фильтра и жидкостей.</p>
           </div>
         </div>
-        <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
-          <div class="advantage-card">
+        <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="200">
+          <div class="advantage-card h-100">
             <div class="advantage-icon"><i class="bi bi-geo-alt"></i></div>
             <h5 class="fw-bold">Удобно забрать сразу</h5>
-            <p class="text-muted mb-0">Без ожидания доставки — приезжайте в магазин и забирайте нужные расходники.</p>
+            <p class="text-muted mb-0">Без ожидания доставки — приезжайте и забирайте нужные расходники.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="300">
+          <div class="advantage-card h-100 advantage-card-promo">
+            <div class="advantage-icon"><i class="bi bi-gift"></i></div>
+            <h5 class="fw-bold">Бесплатная замена масла</h5>
+            <p class="text-muted mb-0">
+              При покупке масла у нас — замена бесплатно!<br>
+              <span class="small text-muted">* Уточняйте по телефону: действует не на всю продукцию.</span>
+            </p>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Хиты продаж (горизонтальная лента) -->
+  <!-- Хиты продаж -->
   <section id="popular" class="py-5 bg-light-blue">
     <div class="container">
       <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-3 gap-2">
@@ -154,13 +164,23 @@
   <!-- Акции -->
   <section id="promo" class="py-5">
     <div class="container">
-      <div class="p-4 rounded-4 bg-light-blue border" data-aos="fade-up">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-          <div>
-            <h2 class="fw-bold mb-1">Акции и спецпредложения</h2>
-            <p class="text-muted mb-0">Здесь скоро появятся актуальные скидки и выгодные предложения магазина. Уточняйте по телефону.</p>
+      <div class="p-4 rounded-4 bg-light-blue border promo-highlight" data-aos="fade-up">
+        <div class="row align-items-center g-3">
+          <div class="col-lg-8">
+            <span class="badge bg-danger mb-2"><i class="bi bi-gift me-1"></i> Акция</span>
+            <h2 class="fw-bold mb-2">Замена масла в подарок при покупке у нас!</h2>
+            <p class="text-muted mb-1">
+              Покупаете моторное масло в нашем магазине — замена масла бесплатно.
+            </p>
+            <p class="small text-muted mb-0">
+              * Условия уточняйте по телефону: бесплатная замена действует не на всю продукцию.
+            </p>
           </div>
-          <a href="tel:+79914114039" class="btn btn-brand-red text-nowrap"><i class="bi bi-telephone me-1"></i> Узнать об акциях</a>
+          <div class="col-lg-4 d-grid gap-2">
+            <a href="tel:+79914114039" class="btn btn-brand-red btn-lg">
+              <i class="bi bi-telephone me-1"></i> Уточнить по телефону
+            </a>
+          </div>
         </div>
       </div>
     </div>
@@ -173,7 +193,7 @@
         <div class="col-lg-6" data-aos="fade-right">
           <h2 class="fw-bold mb-3">Не уверены, какое масло или фильтр нужны?</h2>
           <p class="text-muted mb-3">
-            Подбор зависит от характеристик двигателя и требований производителя. Назовите нужные параметры по телефону — мы проверим наличие в магазине и подскажем подходящие варианты.
+            Подбор зависит от характеристик двигателя и требований производителя. Назовите нужные параметры по телефону — мы проверим наличие и подскажем подходящие варианты.
           </p>
           <ul class="list-unstyled mb-4">
             <li class="mb-2"><i class="bi bi-check2-circle text-brand-red me-2"></i>Подбор моторного масла по вязкости и допускам</li>
@@ -187,7 +207,7 @@
           <div class="p-4 rounded-4 bg-light-blue border">
             <h5 class="fw-bold text-brand-blue mb-3">Как мы работаем</h5>
             <ol class="mb-0 text-muted">
-              <li class="mb-2">Вы звоните или приезжаете в магазин.</li>
+              <li class="mb-2">Вы звоните или приезжаете к нам.</li>
               <li class="mb-2">Называете нужные характеристики или что именно ищете.</li>
               <li class="mb-2">Мы проверяем наличие и предлагаем варианты.</li>
               <li>Вы забираете товар сразу на месте.</li>
@@ -205,13 +225,13 @@
         <div class="col-lg-5" data-aos="fade-right">
           <div class="contact-box h-100 d-flex flex-column justify-content-between">
             <div>
-              <h2 class="fw-bold mb-3">Контакты магазина</h2>
+              <h2 class="fw-bold mb-3">Контакты</h2>
               <p class="mb-3"><i class="bi bi-geo-alt-fill me-2"></i><strong>Адрес:</strong><br>г. Рязань, ул. Есенина, д. 1</p>
               <p class="mb-3"><i class="bi bi-telephone-fill me-2"></i><strong>Телефон:</strong><br><a href="tel:+79914114039" class="fw-bold fs-5">+7 (991) 411-40-39</a></p>
               <p class="mb-4"><i class="bi bi-clock-fill me-2"></i><strong>Часы работы:</strong><br>Пн–Пт: 09:00–19:00<br>Сб: 9:00–17:00<br>Вс: выходной</p>
             </div>
             <div class="d-grid gap-2">
-              <a href="tel:+79914114039" class="btn btn-brand-red btn-lg"><i class="bi bi-telephone me-1"></i> Позвонить в магазин</a>
+              <a href="tel:+79914114039" class="btn btn-brand-red btn-lg"><i class="bi bi-telephone me-1"></i> Позвонить</a>
             </div>
           </div>
         </div>
@@ -221,7 +241,7 @@
             src="https://yandex.ru/map-widget/v1/?um=constructor%3A554562b43eed7a56bb6cee8f38ce8e75805098c1b05d5bdf6f1e35ef89acf6db&amp;source=constructor"
             loading="lazy"
             allowfullscreen
-            title="Карта расположения магазина">
+            title="Карта расположения">
           </iframe>
         </div>
       </div>
@@ -232,7 +252,7 @@
   <footer class="py-4">
     <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
       <div>© 2026 Центр Автомасел. Все права защищены.</div>
-      <div class="small">Сайт-визитка магазина. Цены и наличие уточняйте по телефону.</div>
+      <div class="small">Сайт-визитка. Цены и наличие уточняйте по телефону.</div>
     </div>
   </footer>
 
@@ -240,8 +260,8 @@
   <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content border-0 rounded-4 overflow-hidden">
-        <div class="modal-header border-0 pb-0">
-          <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+        <div class="modal-header border-0 pb-1">
+          <button type="button" class="btn-close ms-auto modal-close-x" data-bs-dismiss="modal" aria-label="Закрыть"></button>
         </div>
         <div class="modal-body pt-0" id="productModalBody"></div>
       </div>

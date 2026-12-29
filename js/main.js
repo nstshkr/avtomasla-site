@@ -288,7 +288,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (img.complete && img.naturalWidth === 0) applyFallback();
     }
   
-    // ====== Лайтбокс для увеличения фото ======
+    // ====== Лайтбокс ======
     let lightboxEl = document.getElementById("imageLightbox");
     if (!lightboxEl) {
       lightboxEl = document.createElement("div");
@@ -304,12 +304,16 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <div class="lightbox-counter"></div>
         <div class="lightbox-hint">Нажмите на фото, чтобы приблизить</div>
+        <button type="button" class="lightbox-close-bottom" aria-label="Закрыть просмотр">
+          <i class="bi bi-x-circle"></i> Закрыть фото
+        </button>
       `;
       document.body.appendChild(lightboxEl);
     }
   
     const lbBackdrop = lightboxEl.querySelector(".lightbox-backdrop");
     const lbClose = lightboxEl.querySelector(".lightbox-close");
+    const lbCloseBottom = lightboxEl.querySelector(".lightbox-close-bottom");
     const lbPrev = lightboxEl.querySelector(".lightbox-prev");
     const lbNext = lightboxEl.querySelector(".lightbox-next");
     const lbStage = lightboxEl.querySelector(".lightbox-stage");
@@ -382,6 +386,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     lbBackdrop.addEventListener("click", closeLightbox);
     lbClose.addEventListener("click", closeLightbox);
+    if (lbCloseBottom) lbCloseBottom.addEventListener("click", closeLightbox);
     lbPrev.addEventListener("click", (e) => {
       e.stopPropagation();
       lbIndex = (lbIndex - 1 + lbImages.length) % lbImages.length;
@@ -405,6 +410,13 @@ document.addEventListener("DOMContentLoaded", () => {
         renderLightbox();
       }
     });
+  
+    if (modalElement) {
+      modalElement.addEventListener("hidden.bs.modal", () => {
+        closeLightbox();
+        document.body.style.overflow = "";
+      });
+    }
   
     function openProductModal(product) {
       if (!modalBody || !bootstrapModal) return;
@@ -476,6 +488,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
               `}
   
+              ${product.category === "oil" ? `
+                <div class="alert alert-warning py-2 px-3 mb-3 small">
+                  <strong><i class="bi bi-gift me-1"></i> Бесплатная замена масла!</strong><br>
+                  При покупке масла у нас замена бесплатно. Уточняйте условия по телефону — действует не на всю продукцию.
+                </div>
+              ` : ""}
+  
               <a href="tel:+79914114039" class="btn btn-brand-red w-100">
                 <i class="bi bi-telephone me-1"></i> Уточнить наличие: +7 (991) 411-40-39
               </a>
@@ -502,7 +521,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const modalPhoto = modalBody.querySelector(".product-modal-photo");
         attachModalPhotoFallback(modalPhoto, product.brand, fallbackSub, brandLogoUrl);
   
-        // Клик по главному фото или кнопке увеличения -> лайтбокс
         const openZoom = () => {
           openLightbox(images, activeImageIndex, product.brand, fallbackSub, brandLogoUrl);
         };
@@ -511,7 +529,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const zoomBtn = modalBody.querySelector("#modalZoomBtn");
         if (zoomBtn) zoomBtn.addEventListener("click", openZoom);
   
-        // Стрелки галереи
         const prevBtn = modalBody.querySelector("#galleryPrevBtn");
         const nextBtn = modalBody.querySelector("#galleryNextBtn");
         if (prevBtn) {
@@ -527,7 +544,6 @@ document.addEventListener("DOMContentLoaded", () => {
           });
         }
   
-        // Миниатюры
         modalBody.querySelectorAll(".product-thumb").forEach((thumb) => {
           thumb.addEventListener("click", () => {
             activeImageIndex = Number(thumb.dataset.imgIndex);
@@ -535,7 +551,6 @@ document.addEventListener("DOMContentLoaded", () => {
           });
         });
   
-        // Фолбэк для миниатюр
         modalBody.querySelectorAll(".product-thumb img").forEach((tImg) => {
           tImg.addEventListener("error", () => {
             if (tImg.dataset.thumbFallback === "1") return;
